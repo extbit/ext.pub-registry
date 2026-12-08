@@ -1,0 +1,11 @@
+# Global default
+*                       @extbit/maintainers
+
+# High-security trust root, bootstrapper, and CI pipelines
+/pub/trust.pui          @extbit/root-signers
+/pub/trust/             @extbit/root-signers
+/pub/install            @extbit/root-signers
+/pub/install.sha256     @extbit/root-signers
+/policy/                @extbit/root-signers
+/tools/                 @extbit/root-signers
+/.github/               @extbit/root-signers

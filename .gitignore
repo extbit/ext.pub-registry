@@ -1,0 +1,23 @@
+# Never commit release binaries, OS installers, or compiled bytecode
+pub/releases/
+pub/installers/
+*.dmg
+*.pkg
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.wasm
+*.puib
+
+# Never commit signing keys or secrets
+*.key
+*.pem
+*.sec
+*.seed
+*.env
+
+# OS & editor noise
+.DS_Store
+__pycache__/
+*.pyc

@@ -1,0 +1,50 @@
+name: Verify Registry
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run immutability, hash, expiry, and remote artifact checks
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_REF: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          BASE_REF=""
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$PR_BASE_REF" ]; then
+            BASE_REF="origin/$PR_BASE_REF"
+          elif [ "$EVENT_NAME" = "push" ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            BASE_REF="$PUSH_BEFORE"
+          fi
+
+          if [ -n "$BASE_REF" ] && git cat-file -e "${BASE_REF}^{commit}" 2>/dev/null; then
+            echo "Running diff-based verification against $BASE_REF"
+            python3 tools/verify_registry.py \
+              --base-ref "$BASE_REF" \
+              --check-remote \
+              --origin-url "https://ext.pub"
+          else
+            echo "Running full static verification (initial commit or manual dispatch)"
+            python3 tools/verify_registry.py \
+              --origin-url "https://ext.pub"
+          fi
