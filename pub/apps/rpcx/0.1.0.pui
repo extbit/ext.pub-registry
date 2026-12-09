@@ -1,0 +1,41 @@
+@protoui:v1
+
+# File pub/apps/rpcx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:rpcx
+# ==============================================================================
+# @input template_sha256=08e565d37f95c35a307084a4ddfa1d6d1deef5f512dc59da721d4e7284c5be9d
+# @input triple=darwin-arm64 raw_sha256=415767a40fa5ae64c32dde0e9f5c6e0125a155da64c76dbd61f61f3422d1b2d4
+@package id=extbit:rpcx version=0.1.0 kind=native tier=certified :rpcx Local RPC Gateway [.bold JSON-RPC 2.0 HTTPS edge server]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary JSON-RPC 2.0 HTTPS edge proxy, localhost SAN certificate generator, and EVM/UTXO request profiler [.dim.italic HTTP/1.1 & TLS]
+
+  @requires
+    @host min=0.1.0 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:rpcx protocol=pui-ipc:v1
+    @route view=rpcx target=main shortcut=Cmd+3 RPCx Gateway [.dim Navigation entry] -> extbit:nav.route(target="main" view="rpcx")
+    @cmd name=toggle Toggle HTTPS Gateway [.dim Start or stop JSON-RPC listener] -> rpcx:toggle
+    @cmd name=start Start RPC Gateway [.dim Bind HTTPS JSON-RPC listener] -> rpcx:start
+    @cmd name=stop Stop RPC Gateway [.dim Halt HTTPS JSON-RPC listener] -> rpcx:stop
+    @cmd name=create_certs Bake SSL Certificates [.dim Generate localhost SAN cert/key] -> rpcx:create_certs
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Gateway Cache [.dim Route & TLS state]
+    @cap net allow=all Edge & Upstream HTTPS [.dim Loopback listener + upstream RPC]
+
+  @billing model=free Zero Credits [.dim Local RPC gateway]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=rpcx size=3760768 sha256=abae585f73186b2f2a2368542c99bff6ecfe2e1ec47c63f6296cb6e6e8e036da url=/releases/rpcx/0.1.0/rpcx-darwin-arm64 macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=c662b45cfdc8f9abf7da901676fac16d49ec391929697ee3eae304791693e36a75041dfffa01cec1419300031aa58d9517dc7b72dc010257aec339a846179604
+      @seal key=rel-2026-bak scheme=bip340 sig=6f8d76a235414ee78547a1c1d66954e358ee4b9c900197565ca41ce7be7a7b3724527243703b8ae649fc0a5c7b8be2e7394f712693fda3ac38a14d1a87c3b804
+    @target triple=darwin-x86_64 entry=rpcx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/rpcx/0.1.0/rpcx-darwin-x86_64 macOS Intel [.mono.dim Native]
+    @target triple=linux-arm64 entry=rpcx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/rpcx/0.1.0/rpcx-linux-arm64 Linux ARM64 [.mono.dim Native]
+    @target triple=linux-x86_64 entry=rpcx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/rpcx/0.1.0/rpcx-linux-x86_64 Linux x86_64 [.mono.dim Native]
+@seals role=release digest=sha256 payload=6ab1cb2c9fe370f4eabfac2f97f593711145d756933ae45dd34ba65c4cbd7f4d
+  @seal key=rel-2026-main scheme=ed25519 sig=d5c3381a55295e750c481e2c8e12fb8bc2847a19ac18fe902b278b06f6c16e50341aabcbeca6a6997b119a63a7c7156dd187b9ef179507775cbbdcddbf184701
+  @seal key=rel-2026-bak scheme=bip340 sig=8290e5b20851da2fb1c79ecc554438be5f0091c261237ca9d0d24d8a1898394766f359a4b3aa436e7271f5a9189da7ab46dfa246f02dfaccc10c3aa0cadf3065

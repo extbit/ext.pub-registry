@@ -1,0 +1,25 @@
+@protoui:v1
+
+# File pub/channels/stable.pui
+# ==============================================================================
+# EXT.PUB REGISTRY INDEX — STABLE CHANNEL (14-day freshness window)
+# ==============================================================================
+@registry id=ext.pub channel=stable seq=2 trust_seq=1 updated=2026-12-09T03:22:23Z expires=2026-12-23T03:22:23Z ExtBit Registry [.dim.italic Official certified stable index]
+  @mirror priority=1 url=https://ext.pub Primary Mirror [.bold CDN]
+  @mirror priority=2 url=https://cdn.pub.extbit.com Fallback Mirror [.dim Failover]
+
+  @bootstrap target=:host.triple
+    @item order=1 id=extbit:logx version=0.1.0 required=true
+    @item order=2 id=extbit:settings version=0.1.0 required=true
+    @item order=3 id=extbit:shell.default version=0.1.0 required=true
+
+  @catalog
+    # Core Host Bootstrap Trio (Additional certified packages enter via `pkgseal promote --from beta --to stable`)
+    @pkg id=extbit:logx kind=native tier=core version=0.1.0 :logx :pkg.logx.state Universal Logs [.dim Real-time log stream] -> extbit:pkg.install(id="extbit:logx")
+      @manifest url=/apps/logx/0.1.0.pui sha256=25b99e248fb350dca8df6037741e3a5bc5d70b5d9e51ae988a8c78713e4c9647
+    @pkg id=extbit:settings kind=native tier=core version=0.1.0 :settings :pkg.settings.state Settings [.dim SQLite config store] -> extbit:pkg.install(id="extbit:settings")
+      @manifest url=/apps/settings/0.1.0.pui sha256=c30ab2004cdf84d7c8c1b640f6da4390b0e66941f6c07949c2001d482b6c40a6
+    @pkg id=extbit:shell.default kind=shell tier=core version=0.1.0 :home :pkg.shell.default.state Default Console Shell [Split layout & Cmd+K palette] -> extbit:shell.use(id="extbit:shell.default")
+      @manifest url=/shells/default/0.1.0.pui sha256=d6a8cecf98e847de8f9ad7c53e5eed10cd57c4d4764881f6f03ad56c12a58c0f
+@seals role=index digest=sha256 payload=2829bf3b220c560aa0c376be987687b8c8986e8a0e678ba3fea2682559a8a0cd
+  @seal key=idx-ci-01 scheme=ed25519 sig=110f84c109ce47c80297d9ad2069a87a083d9bb9608bbad4575563dd17d74657755ca936ab60c7d131a5dd51813b74eddf331ddba12ed0fc9482eaa020f7210b

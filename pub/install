@@ -1,0 +1,338 @@
+#!/usr/bin/env sh
+# ExtBit Console Bootstrap Installer (https://ext.pub/install)
+# Usage:
+#   curl -fsSL https://ext.pub/install | sh
+#   curl -fsSL https://ext.pub/install | sh -s -- --tag pre-alpha --channel alpha
+set -eu
+
+main() {
+  PUB_URL="${EXTBIT_PUB_URL:-https://ext.pub}"
+  FALLBACK_URL="${EXTBIT_FALLBACK_URL:-https://cdn.pub.extbit.com}"
+  REL_TAG="${EXTBIT_RELEASE:-pre-alpha}"
+  CHANNEL="${EXTBIT_CHANNEL:-}"
+  REQ_ARCH=""
+  BIN_DIR="${EXTBIT_BIN_DIR:-}"
+  REQUIRE_SIGNED="${EXTBIT_REQUIRE_SIGNED_PKG:-0}"
+  DRY_RUN=0
+
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --tag|--version)
+        [ "$#" -ge 2 ] || err "Missing value for $1"
+        REL_TAG="$2"
+        shift 2
+        ;;
+      --channel)
+        [ "$#" -ge 2 ] || err "Missing value for $1"
+        CHANNEL="$2"
+        shift 2
+        ;;
+      --arch)
+        [ "$#" -ge 2 ] || err "Missing value for $1"
+        REQ_ARCH="$2"
+        shift 2
+        ;;
+      --url)
+        [ "$#" -ge 2 ] || err "Missing value for $1"
+        PUB_URL="${2%/}"
+        FALLBACK_URL=""
+        shift 2
+        ;;
+      --bin-dir)
+        [ "$#" -ge 2 ] || err "Missing value for $1"
+        BIN_DIR="$2"
+        shift 2
+        ;;
+      --require-signed-pkg)
+        REQUIRE_SIGNED=1
+        shift
+        ;;
+      --dry-run)
+        DRY_RUN=1
+        shift
+        ;;
+      -h|--help)
+        usage
+        exit 0
+        ;;
+      *)
+        err "Unknown option: $1 (pass --help for usage)"
+        ;;
+    esac
+  done
+
+  sanitize_slug "$REL_TAG" "release tag"
+  if [ -n "$CHANNEL" ]; then
+    case "$CHANNEL" in
+      alpha|beta|stable) ;;
+      *) err "Unsupported channel '$CHANNEL' (expected alpha, beta, or stable)" ;;
+    esac
+  fi
+
+  OS="$(detect_os)"
+  if [ -n "$REQ_ARCH" ]; then
+    case "$REQ_ARCH" in
+      arm64|aarch64) ARCH="arm64" ;;
+      x86_64|amd64)  ARCH="x86_64" ;;
+      universal)     ARCH="universal" ;;
+      *) err "Unsupported --arch '$REQ_ARCH' (expected arm64, x86_64, or universal)" ;;
+    esac
+  else
+    ARCH="$(detect_arch "$OS")"
+  fi
+
+  TRIPLE="${OS}-${ARCH}"
+  WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/extbit-install.XXXXXX")"
+  trap 'rm -rf "$WORK_DIR"' EXIT INT TERM
+
+  log "Detected platform: ${TRIPLE} (release=${REL_TAG})"
+
+  if [ "$OS" = "darwin" ]; then
+    install_macos "$TRIPLE" "$REL_TAG" "$WORK_DIR"
+  else
+    install_linux "$TRIPLE" "$REL_TAG" "$WORK_DIR"
+  fi
+
+  # Pre-seed user channel preference only when running as non-root (never create root-owned ~/.extbit)
+  if [ "$DRY_RUN" = "0" ] && [ -n "$CHANNEL" ] && [ "$(id -u)" -ne 0 ] && [ -n "${HOME:-}" ]; then
+    seed_user_channel "$CHANNEL"
+  fi
+}
+
+usage() {
+  cat <<'EOF'
+ExtBit Console Installer (https://ext.pub/install)
+
+Usage:
+  curl -fsSL https://ext.pub/install | sh
+  curl -fsSL https://ext.pub/install | sh -s -- [options]
+
+Options:
+  --tag, --version <tag>   Release tag or version (default: pre-alpha)
+  --channel <ch>           Pin initial channel: alpha | beta | stable
+  --arch <arch>            Override CPU arch: arm64 | x86_64 | universal
+  --url <base_url>         Override mirror URL (default: https://ext.pub)
+  --bin-dir <dir>          Linux install dir (default: ~/.extbit/bin)
+  --require-signed-pkg     Require Apple Developer ID signature on macOS .pkg
+  --dry-run                Download and verify SHA-256 without installing
+  -h, --help               Show this help
+EOF
+}
+
+log() {
+  printf '[extbit-install] %s\n' "$*"
+}
+
+err() {
+  printf '[extbit-install] ERROR: %s\n' "$*" >&2
+  exit 1
+}
+
+sanitize_slug() {
+  case "$1" in
+    ""|*[!A-Za-z0-9._-]*) err "Invalid $2: '$1'" ;;
+  esac
+}
+
+detect_os() {
+  case "$(uname -s)" in
+    Darwin) echo "darwin" ;;
+    Linux)  echo "linux" ;;
+    *)      err "Unsupported operating system: $(uname -s)" ;;
+  esac
+}
+
+detect_arch() {
+  _os="$1"
+  _m="$(uname -m)"
+  if [ "$_os" = "darwin" ] && [ "$_m" = "x86_64" ]; then
+    if [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = "1" ]; then
+      echo "arm64"
+      return 0
+    fi
+  fi
+  case "$_m" in
+    arm64|aarch64) echo "arm64" ;;
+    x86_64|amd64)  echo "x86_64" ;;
+    *) err "Unsupported CPU architecture: $_m" ;;
+  esac
+}
+
+fetch_to_file() {
+  _rel_path="$1"
+  _dst="$2"
+
+  for _base in "$PUB_URL" "$FALLBACK_URL"; do
+    [ -n "$_base" ] || continue
+    _url="${_base%/}/${_rel_path#/}"
+    if command -v curl >/dev/null 2>&1; then
+      if curl -fsSL --retry 3 --connect-timeout 10 -o "$_dst" "$_url" 2>/dev/null; then
+        return 0
+      fi
+    elif command -v wget >/dev/null 2>&1; then
+      if wget -q -O "$_dst" "$_url" 2>/dev/null; then
+        return 0
+      fi
+    else
+      err "Neither curl nor wget is installed."
+    fi
+  done
+  return 1
+}
+
+compute_sha256() {
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | awk '{print $1}' | tr '[:upper:]' '[:lower:]'
+  elif command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}' | tr '[:upper:]' '[:lower:]'
+  elif command -v openssl >/dev/null 2>&1; then
+    openssl dgst -sha256 "$1" | awk '{print $NF}' | tr '[:upper:]' '[:lower:]'
+  else
+    err "No SHA-256 tool found (requires shasum, sha256sum, or openssl)."
+  fi
+}
+
+is_valid_sha256_hex() {
+  case "$1" in
+    ""|*[!0-9a-f]*) return 1 ;;
+  esac
+  [ "${#1}" -eq 64 ]
+}
+
+verify_file_sha256() {
+  _file="$1"
+  _sha_file="$2"
+  _label="$3"
+
+  _expected="$(awk '{print $1}' "$_sha_file" | tr -d '\r\n' | tr '[:upper:]' '[:lower:]')"
+  if ! is_valid_sha256_hex "$_expected"; then
+    err "Malformed SHA-256 sidecar for ${_label}"
+  fi
+
+  _actual="$(compute_sha256 "$_file")"
+  if [ "$_actual" != "$_expected" ]; then
+    err "SHA-256 mismatch for ${_label} (expected ${_expected}, got ${_actual})"
+  fi
+  log "Verified SHA-256 (${_label}): ${_actual}"
+}
+
+install_macos() {
+  _triple="$1"
+  _tag="$2"
+  _work="$3"
+
+  _pkg_name="ExtBit-${_tag}-${_triple}.pkg"
+  _rel="installers/macos/${_pkg_name}"
+  _sha_dst="${_work}/${_pkg_name}.sha256"
+
+  if ! fetch_to_file "${_rel}.sha256" "$_sha_dst"; then
+    if [ "$_triple" != "darwin-universal" ]; then
+      _pkg_name="ExtBit-${_tag}-darwin-universal.pkg"
+      _rel="installers/macos/${_pkg_name}"
+      _sha_dst="${_work}/${_pkg_name}.sha256"
+      fetch_to_file "${_rel}.sha256" "$_sha_dst" || \
+        err "Installer checksum not found on ${PUB_URL}: installers/macos/ExtBit-${_tag}-${_triple}.pkg.sha256"
+    else
+      err "Installer checksum not found on ${PUB_URL}: ${_rel}.sha256"
+    fi
+  fi
+
+  _pkg_dst="${_work}/${_pkg_name}"
+  log "Downloading ${_pkg_name}..."
+  fetch_to_file "$_rel" "$_pkg_dst" || err "Failed downloading ${_rel}"
+
+  verify_file_sha256 "$_pkg_dst" "$_sha_dst" "$_pkg_name"
+
+  if pkgutil --check-signature "$_pkg_dst" >/dev/null 2>&1; then
+    log "Verified Apple Installer signature on ${_pkg_name}"
+  elif [ "$REQUIRE_SIGNED" = "1" ]; then
+    err "${_pkg_name} is unsigned and --require-signed-pkg was requested"
+  fi
+
+  if [ "$DRY_RUN" = "1" ]; then
+    log "Dry run complete — verified ${_pkg_name} without installing."
+    return 0
+  fi
+
+  log "Installing /Applications/ExtBit.app and /private/etc/paths.d/extbit..."
+  if [ "$(id -u)" -eq 0 ]; then
+    installer -pkg "$_pkg_dst" -target /
+  elif sudo -n true 2>/dev/null; then
+    sudo installer -pkg "$_pkg_dst" -target /
+  elif [ -r /dev/tty ] && [ -w /dev/tty ]; then
+    sudo installer -pkg "$_pkg_dst" -target / < /dev/tty
+  else
+    err "Root privileges required to install ${_pkg_name}; re-run with sudo or in an interactive terminal."
+  fi
+
+  log "Installed /Applications/ExtBit.app"
+  log "Open a new terminal tab and run 'extbit', or launch ExtBit.app from Spotlight."
+}
+
+install_linux() {
+  _triple="$1"
+  _tag="$2"
+  _work="$3"
+
+  _tar_name="ExtBit-${_tag}-${_triple}.tar.gz"
+  _rel="installers/linux/${_tar_name}"
+  _sha_dst="${_work}/${_tar_name}.sha256"
+  _tar_dst="${_work}/${_tar_name}"
+
+  log "Downloading ${_tar_name}..."
+  fetch_to_file "${_rel}.sha256" "$_sha_dst" || \
+    err "Linux archive not yet published for ${_triple} (${_rel}.sha256)"
+  fetch_to_file "$_rel" "$_tar_dst" || err "Failed downloading ${_rel}"
+
+  verify_file_sha256 "$_tar_dst" "$_sha_dst" "$_tar_name"
+
+  if [ "$DRY_RUN" = "1" ]; then
+    log "Dry run complete — verified ${_tar_name} without installing."
+    return 0
+  fi
+
+  _extract="${_work}/extracted"
+  mkdir -p "$_extract"
+  tar -xzf "$_tar_dst" -C "$_extract"
+
+  _bin_src=""
+  if [ -f "${_extract}/extbit" ]; then
+    _bin_src="${_extract}/extbit"
+  elif [ -f "${_extract}/bin/extbit" ]; then
+    _bin_src="${_extract}/bin/extbit"
+  else
+    err "Archive ${_tar_name} did not contain an 'extbit' executable"
+  fi
+
+  _target_dir="$BIN_DIR"
+  if [ -z "$_target_dir" ]; then
+    if [ "$(id -u)" -eq 0 ]; then
+      _target_dir="/usr/local/bin"
+    else
+      _target_dir="${HOME:?HOME must be set}/.extbit/bin"
+    fi
+  fi
+
+  mkdir -p "$_target_dir"
+  _tmp_bin="${_target_dir}/extbit.install.$$"
+  cp "$_bin_src" "$_tmp_bin"
+  chmod 0755 "$_tmp_bin"
+  mv -f "$_tmp_bin" "${_target_dir}/extbit"
+
+  log "Installed ${_target_dir}/extbit"
+  case ":${PATH:-}:" in
+    *":${_target_dir}:"*) ;;
+    *) log "Add '${_target_dir}' to your PATH: export PATH=\"${_target_dir}:\$PATH\"" ;;
+  esac
+}
+
+seed_user_channel() {
+  _ch="$1"
+  _state="${HOME}/.extbit/registry/ext.pub.state"
+  mkdir -p "${HOME}/.extbit/registry"
+  if [ ! -f "$_state" ]; then
+    printf 'channel=%s\n' "$_ch" > "$_state"
+  fi
+}
+
+main "$@"

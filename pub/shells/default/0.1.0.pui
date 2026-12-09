@@ -1,0 +1,26 @@
+@protoui:v1
+
+# File pub/shells/default.pui
+# ==============================================================================
+# SHELL MANIFEST: extbit:shell.default
+# ==============================================================================
+# @input template_sha256=83d6f61917572bbacba2cdf766a31bcff9f082aed33e50da34e1a4c661b4e4c0
+# @input triple=any-pui raw_sha256=cab0bd6c0a405fa6bc914d0aa48c8c6a2ed1fd024f3c635da537019dcff33ea5
+@package id=extbit:shell.default version=0.1.0 kind=shell tier=core :home Default Console Shell [.bold Primary split-pane workspace & Cmd+K palette]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Declarative workspace shell layout with dynamic slot routing, overlay host frames, and Spotlight command palette [.dim.italic Bootstrap #3]
+
+  @requires
+    @host min=0.1.0 max=0.9.x current=:host.version ExtBit Host
+
+  @runtime mode=shell isolation=none autostart=true hotreload=true entry=shell.pui
+
+  @billing model=free Zero Credits [.dim Official console shell]
+
+  @artifacts active=any-pui
+    @target triple=any-pui entry=shell.pui size=197 sha256=cab0bd6c0a405fa6bc914d0aa48c8c6a2ed1fd024f3c635da537019dcff33ea5 url=/releases/shell.default/0.1.0/shell.pui Cross-Platform ProtoUI Bundle [.mono.dim Declarative PUI]
+      @seal key=rel-2026-main scheme=ed25519 sig=9273b9ef74936bba823cb457cd4a998eded4b01893cf458fd6b6ea6379f26efbbf25378111436d51dcb495e350b87b5b14888fcc55f40c0d4896f0f2e8bb5105
+      @seal key=rel-2026-bak scheme=bip340 sig=5525fb73c786aeb80d40c86a8ef8aad347d20b38124781f6e625d666a1f631005b5da1a25c298e7ee5218286491aa9a9145b6ba27d76ed058e6555b0b3602196
+@seals role=release digest=sha256 payload=9d465a4a313ea1057c0d26ed5e5e07e377ff47be96bf53231f8144c7e58f11b9
+  @seal key=rel-2026-main scheme=ed25519 sig=6669bfb5ed5a4eff63a6359e11ab56bb58710d7ed9279c206d6c6e472c0819f67e81337cbb6c6f0a299805ed4379ae8e8ee602ce600878c64596835d8e79a60f
+  @seal key=rel-2026-bak scheme=bip340 sig=d4b0842f6a4862aa45e0353ab7215605c52e19a7c6400f95858cea2bbf1e3f6bc82a45784d610c1673600fdfa517bce5655daee8f59794fda25758563b68f355

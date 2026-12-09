@@ -1,0 +1,35 @@
+@protoui:v1
+
+# File pub/trust.pui
+# ==============================================================================
+# EXT.PUB TRUST DELEGATION (Signed by Tier 0 Root Quorum; archived at /trust/<seq>.pui)
+# ==============================================================================
+@trust id=ext.pub seq=1 updated=2026-12-07T23:46:19Z expires=2027-12-07T23:46:19Z Trust Policy [.dim Monotonic root chain]
+
+  # -- Tier 0: Root Keys (Pinned in extbit binary at v0.1, rotatable via 2-of-3; NO bls12381) --
+  @role name=root quorum=2 Root Authority [.bold.warn Offline cold keys only]
+    @key id=root-a scheme=ed25519 pub=f51cf70fc0b73b8ddedc2af6edc5211ba304f834e4dbf688cd9034a024ae3ba3 Primary Cold Key [.mono Workspace safe]
+    @key id=root-b scheme=bip340  pub=302c78a91cad0116f9faa77bb8241dc952dbaedf327eca13f6d7d8e025c697ba Hardware Wallet Root [.mono Taproot x-only]
+    @key id=root-c scheme=ed25519 pub=ad1ba839b44411fca16bd09130ec1203e4f1cf44cece6b5fc53023d290e116f8 Offline Recovery Key [.mono.dim Offsite backup]
+
+  # -- Tier 1: Core Binary Release Keys (Rotatable anytime via trust.pui without rebuilding extbit) --
+  @role name=release quorum=1 Core Release Maintainers [.dim Signs native binaries & shells]
+    @key id=rel-2026-main scheme=ed25519 expires=2027-06-07T00:00:00Z pub=43a6f1674e5ab834556d68cf83574053de477fe7f67dba20b6704d7b872ec1a8 Active Release Key [.mono Expires 2027-06]
+    @key id=rel-2026-bak  scheme=bip340  expires=2027-12-07T00:00:00Z pub=467e293cd38de50d5986323127497babed1e3a5cf30aca061131b8ba2ca9f05e Standby Release Key [.mono.dim Hardware backup]
+
+  # -- Tier 2: Multi-Party Audit Quorum (Aggregated BLS12-381; verified by vaultx / agx) --
+  @role name=certifier quorum=2 Audit Quorum [.dim Verified by vaultx / agx]
+    @key id=aud-extbit-1 scheme=bls12381 pub=b1d31804cb4203dc82e6589aafb3c409a054ef00a795002c0a9ab2cdc097bd81dac308673c2e2bc3bb1df643f9849418 ExtBit Internal Auditor
+    @key id=aud-extbit-2 scheme=bls12381 pub=b9e9110e580b1ff8cfb343c7d157b0aa1819fb0f204b935ce878b6fa1731776b65fb5f469941b6109cef5512f7bda14f External Partner Auditor
+
+  # -- Tier 3: Automated Index & Freshness Key (Short-lived, online CI safe) --
+  @role name=index quorum=1 Registry Index Signer [.dim Prevents freeze & replay attacks]
+    @key id=idx-ci-01 scheme=ed25519 expires=2027-03-07T00:00:00Z pub=f42434156f3dd72b45f2d1a5e62b3af83e82173bc3814c33aaebdd8ef4dedfbe Automated Index Key [.mono Rotated every 90d]
+
+  # -- Explicit Revocation List (Permanent append-only audit trail; match by id OR pub) --
+  @revoked
+    # @key id=rel-2025-old scheme=ed25519 pub=... reason=scheduled-rotation revoked_seq=2
+@seals role=root digest=sha256 payload=fb7cfa3d3e5944d1a1157854e76f4ee1a8176e305169fc976dbdee1b473af140
+  @seal key=root-a scheme=ed25519 sig=e77471a786d3b009d35c482c8922c5e6f4b9238963a11e707b04aa2486dffad063658385a58fd5a7ac1d82c91a3ba46a4662c3c1f8e0fa0d3ebe5da0cc485d03
+  @seal key=root-b scheme=bip340 sig=63f24b767fcd0cf3e423eafdfc04951216aaa82edcf9402f09de206c19c8e504e0eb2bd6ca0ae00186b458ef128b33194071954afcdea75cd9a0232e7eb8ac15
+  @seal key=root-c scheme=ed25519 sig=7455a59fe4061b887efc794792e37a8d620f352ee966ebb552ab5a4ac5e91ee2713f787a434699395f843d6faed0c46042bdc5bbabce1681af4cd91225ed9008
