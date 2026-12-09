@@ -4,22 +4,22 @@
 # ==============================================================================
 # EXT.PUB REGISTRY INDEX — STABLE CHANNEL (14-day freshness window)
 # ==============================================================================
-@registry id=ext.pub channel=stable seq=2 trust_seq=1 updated=2026-12-09T03:22:23Z expires=2026-12-23T03:22:23Z ExtBit Registry [.dim.italic Official certified stable index]
+@registry id=ext.pub channel=stable seq=3 trust_seq=1 updated=2026-12-09T09:13:50Z expires=2026-12-23T09:13:50Z ExtBit Registry [.dim.italic Official certified stable index]
   @mirror priority=1 url=https://ext.pub Primary Mirror [.bold CDN]
   @mirror priority=2 url=https://cdn.pub.extbit.com Fallback Mirror [.dim Failover]
 
   @bootstrap target=:host.triple
-    @item order=1 id=extbit:logx version=0.1.0 required=true
-    @item order=2 id=extbit:settings version=0.1.0 required=true
-    @item order=3 id=extbit:shell.default version=0.1.0 required=true
+    @item order=1 id=extbit:logx version=0.1.1 required=true
+    @item order=2 id=extbit:settings version=0.1.1 required=true
+    @item order=3 id=extbit:shell.default version=0.1.1 required=true
 
   @catalog
     # Core Host Bootstrap Trio (Additional certified packages enter via `pkgseal promote --from beta --to stable`)
-    @pkg id=extbit:logx kind=native tier=core version=0.1.0 :logx :pkg.logx.state Universal Logs [.dim Real-time log stream] -> extbit:pkg.install(id="extbit:logx")
-      @manifest url=/apps/logx/0.1.0.pui sha256=25b99e248fb350dca8df6037741e3a5bc5d70b5d9e51ae988a8c78713e4c9647
-    @pkg id=extbit:settings kind=native tier=core version=0.1.0 :settings :pkg.settings.state Settings [.dim SQLite config store] -> extbit:pkg.install(id="extbit:settings")
-      @manifest url=/apps/settings/0.1.0.pui sha256=c30ab2004cdf84d7c8c1b640f6da4390b0e66941f6c07949c2001d482b6c40a6
-    @pkg id=extbit:shell.default kind=shell tier=core version=0.1.0 :home :pkg.shell.default.state Default Console Shell [Split layout & Cmd+K palette] -> extbit:shell.use(id="extbit:shell.default")
-      @manifest url=/shells/default/0.1.0.pui sha256=d6a8cecf98e847de8f9ad7c53e5eed10cd57c4d4764881f6f03ad56c12a58c0f
-@seals role=index digest=sha256 payload=2829bf3b220c560aa0c376be987687b8c8986e8a0e678ba3fea2682559a8a0cd
-  @seal key=idx-ci-01 scheme=ed25519 sig=110f84c109ce47c80297d9ad2069a87a083d9bb9608bbad4575563dd17d74657755ca936ab60c7d131a5dd51813b74eddf331ddba12ed0fc9482eaa020f7210b
+    @pkg id=extbit:logx kind=native tier=core version=0.1.1 :logx :pkg.logx.state Universal Logs [.dim Real-time log stream] -> extbit:pkg.install(id="extbit:logx")
+      @manifest url=/apps/logx/0.1.1.pui sha256=741622444ab92ba904d6c42761ff18517b98625a1ebbf44cc18e03ea2e7bb993
+    @pkg id=extbit:settings kind=native tier=core version=0.1.1 :settings :pkg.settings.state Settings [.dim SQLite config store] -> extbit:pkg.install(id="extbit:settings")
+      @manifest url=/apps/settings/0.1.1.pui sha256=d8ed8c5dafb5fe8f328b9c40a3609473a172ef44806ae2b6c6c312acab40365c
+    @pkg id=extbit:shell.default kind=shell tier=core version=0.1.1 :home :pkg.shell.default.state Default Console Shell [Split layout & Cmd+K palette] -> extbit:shell.use(id="extbit:shell.default")
+      @manifest url=/shells/default/0.1.1.pui sha256=c0bb3002da0f6339bbfa408504c27edbb474762b27be6bb0e470e10617f4492d
+@seals role=index digest=sha256 payload=1c02d3d00b3f4d052366a21dc5870410d0ebf0be243aef153bcc4d7994ea5963
+  @seal key=idx-ci-01 scheme=ed25519 sig=b1575d70f41cc888686dc4c3a323196ebbceed8d8b6871021cfcd3212e03a473a2854c72ee7da3e8acceb30b267f8d116340162a781bc0b9938939d75d614906
