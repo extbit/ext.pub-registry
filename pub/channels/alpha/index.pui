@@ -4,7 +4,7 @@
 # ==============================================================================
 # EXT.PUB REGISTRY INDEX — ALPHA CHANNEL (5-day freshness window)
 # ==============================================================================
-@registry id=ext.pub channel=alpha seq=2 trust_seq=1 updated=2026-12-09T03:22:22Z expires=2026-12-14T03:22:22Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
+@registry id=ext.pub channel=alpha seq=3 trust_seq=1 updated=2026-12-09T06:25:07Z expires=2026-12-14T06:25:07Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
   @mirror priority=1 url=https://ext.pub Primary Mirror [.bold CDN]
   @mirror priority=2 url=https://cdn.pub.extbit.com Fallback Mirror [.dim Failover]
 
@@ -17,8 +17,8 @@
   # -- Package Catalog (Pinned by Manifest SHA-256) --
   @catalog
     # Core Host Runtime
-    @pkg id=extbit kind=native tier=certified version=0.1.2 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
-      @manifest url=/extbit/0.1.2.pui sha256=72c48eb97ebf0fe9363e497a9b7895cede734e1cbb6f2a43228b7010f395d6ab
+    @pkg id=extbit kind=native tier=certified version=0.1.3 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
+      @manifest url=/extbit/0.1.3.pui sha256=bb817cc80a8fe89490f927e606f7fcda3c6592fed2fd1f09d979435ea6f61d7b
 
     # Core Host Daemons
     @pkg id=extbit:logx kind=native tier=core version=0.1.0 :logx :pkg.logx.state Universal Logs [.dim Real-time log stream] -> extbit:pkg.install(id="extbit:logx")
@@ -53,5 +53,5 @@
       @manifest url=/apps/demo/0.1.0.pui sha256=81b63461f98a6b34444d6572244058aa6390bb4e8595a6c4558214747a08d3f2
     @pkg id=extbit:testx kind=native tier=community version=0.1.0 :check :pkg.testx.state TestX Harness [.dim IPC & EVMC conformance runner] -> extbit:pkg.install(id="extbit:testx")
       @manifest url=/apps/testx/0.1.0.pui sha256=d9b73f6efff585f768f317cf9b6ac47ef2d24697e3c8ea4dd88b4f8de943f71c
-@seals role=index digest=sha256 payload=4263115ac61cdd3f48729abadfc90f5fd1b4f192d815dc7d9baa0083bc21d7c4
-  @seal key=idx-ci-01 scheme=ed25519 sig=016d9a0da366cf91e7962b5c7d7bf2076fef85841fbd3da00d10457084d364a385031595f7adf654bc18fd335d011a34e8a2984af67bbd39ada45f9e3213d104
+@seals role=index digest=sha256 payload=b65dda1acc3de961e153521260f0d0a39581318d8cd826b529f5cbf2a685062b
+  @seal key=idx-ci-01 scheme=ed25519 sig=f826c70f8ed9f2097e6fa0d5c4af18212ffb9e281930c3e1ae2bfef68dfeb97246ecfa6fc191be684b943b53162c6f271e7f37f9a3975e3b04eeaea44f26310e
