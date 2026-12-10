@@ -1,0 +1,32 @@
+@protoui:v1
+
+# File pub/fonts/nerd-symbols.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:font.nerd-symbols (Terminal Symbols Fallback Font)
+# ==============================================================================
+# @input template_sha256=9437b2891f15731fc4937a35587335482c3980520167057a88d62eb849633e16
+# @input triple=any-font raw_sha256=fe471e538392f51910faab985fa8e192a39dd3426125edd15b71b3680df0e749
+@package id=extbit:font.nerd-symbols version=3.5.1 kind=font tier=core :font Nerd Font Symbols [.bold Terminal icons for Doom Emacs, Powerline & TUIs]
+  @author url=https://github.com/ryanoasis/nerd-fonts Nerd Fonts Contributors [MIT / SIL OFL 1.1]
+  @summary Symbols-only monospaced Nerd Font v3.5.1 fallback covering Codicons, Devicons, FontAwesome, Octicons, Material Design & Powerline [.dim.italic Symbols Fallback]
+
+  @requires
+    @host min=0.1.7 max=0.9.x current=:host.version ExtBit Host
+
+  @runtime mode=font isolation=none autostart=false hotreload=true role=fallback priority=100 entry=SymbolsNerdFontMono-Regular.ttf dir=:host.dir.fonts
+    @cmd name=enable Enable Font [.dim Activate in terminal fallback chain] -> extbit:font.enable(id="extbit:font.nerd-symbols")
+    @cmd name=disable Disable Font [.dim Remove from terminal fallback chain] -> extbit:font.disable(id="extbit:font.nerd-symbols")
+
+  @capabilities
+    @cap fs path=:host.dir.fonts mode=ro Font Asset [.dim Read-only TrueType glyph table]
+    @cap net allow=none Network Disabled [.bold.warn Static font asset]
+
+  @billing model=free Zero Credits [.dim Core font pack]
+
+  @artifacts active=any-font
+    @target triple=any-font entry=SymbolsNerdFontMono-Regular.ttf size=2610012 sha256=fe471e538392f51910faab985fa8e192a39dd3426125edd15b71b3680df0e749 url=/releases/font.nerd-symbols/3.5.1/SymbolsNerdFontMono-Regular.ttf Cross-Platform TrueType [.mono.dim TTF]
+      @seal key=rel-2026-main scheme=ed25519 sig=a9fb97e7691d72fb692f6681bc8b6a7765ea925520c5b4f83246c3f222bb5fc04e4cfac4ae0e4739684f842db72fb020dd8cf05de10c425da43d20a9a89e1400
+      @seal key=rel-2026-bak scheme=bip340 sig=cc56520e542b924fc134ff872b0dcfb59f7868afe6530ea2cbcdf152c48d58003cb591b0d3d96cccaf8f3ca2b71dc83f2a9e76721fe69891f8d1a3074da0db57
+@seals role=release digest=sha256 payload=56a06c942e5a4023b26646ab0d1c945b2a41f5fb58b751e6a8de41b908c5d038
+  @seal key=rel-2026-main scheme=ed25519 sig=95e20674477a33d4fd7c0c3044fe1c392dd65d0233c127a3ebeeadc27009e61e2e6f54bf44e432105bcd7978612f64171c3a1aa4b64d66476c22ce2616fcc506
+  @seal key=rel-2026-bak scheme=bip340 sig=9d3168fcf5f419f0896501f42f3b701706f84dc3c149a1025fa1e495107d24d0fabee924724bdbcee6c84c3da157883fabb5332149c3a2b4d16ecb9eab630882

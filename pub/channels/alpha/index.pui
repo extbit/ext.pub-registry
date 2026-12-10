@@ -4,7 +4,7 @@
 # ==============================================================================
 # EXT.PUB REGISTRY INDEX — ALPHA CHANNEL (5-day freshness window)
 # ==============================================================================
-@registry id=ext.pub channel=alpha seq=6 trust_seq=1 updated=2026-12-10T00:48:17Z expires=2026-12-15T00:48:17Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
+@registry id=ext.pub channel=alpha seq=8 trust_seq=1 updated=2026-12-10T20:17:57Z expires=2026-12-15T20:17:57Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
   @mirror priority=1 url=https://ext.pub Primary Mirror [.bold CDN]
   @mirror priority=2 url=https://cdn.pub.extbit.com Fallback Mirror [.dim Failover]
 
@@ -17,8 +17,8 @@
   # -- Package Catalog (Pinned by Manifest SHA-256) --
   @catalog
     # Core Host Runtime
-    @pkg id=extbit kind=native tier=certified version=0.1.6 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
-      @manifest url=/extbit/0.1.6.pui sha256=19866fa7fb7386aaadb373c3471f407996c3851f75cb143a4677aa960b0b7bc5
+    @pkg id=extbit kind=native tier=certified version=0.1.8 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
+      @manifest url=/extbit/0.1.8.pui sha256=23e1c250108bc12826f568a98b61cba4d7cdffe5a4a4a574791cedfab0606121
 
     # Core Host Daemons
     @pkg id=extbit:logx kind=native tier=core version=0.1.2 :logx :pkg.logx.state Universal Logs [.dim Real-time log stream] -> extbit:pkg.install(id="extbit:logx")
@@ -51,10 +51,14 @@
     @pkg id=extbit:shell.default kind=shell tier=core version=0.1.1 :home :pkg.shell.default.state Default Console Shell [Split layout & Cmd+K palette] -> extbit:shell.use(id="extbit:shell.default")
       @manifest url=/shells/default/0.1.1.pui sha256=c0bb3002da0f6339bbfa408504c27edbb474762b27be6bb0e470e10617f4492d
 
+    # Fonts & Symbol Packs
+    @pkg id=extbit:font.nerd-symbols kind=font tier=core version=3.5.1 :font :pkg.font.nerd-symbols.state Nerd Font Symbols [.dim Doom Emacs, Powerline & TUI glyphs] -> extbit:pkg.install(id="extbit:font.nerd-symbols")
+      @manifest url=/fonts/nerd-symbols/3.5.1.pui sha256=d68764d34d296563d732572fef6def23ea64aafba9ef59d0536fd98c7a5ee9ca
+
     # SDK Showcase & Diagnostics
     @pkg id=extbit:demo kind=native tier=community version=0.1.2 :play :pkg.demo.state ProtoUI Demo [.dim Widget, overlay & bubble showcase] -> extbit:pkg.install(id="extbit:demo")
       @manifest url=/apps/demo/0.1.2.pui sha256=18a84622a52c87c6c28101c7d3eaeefda1021f996606557b6290b82fe2ac9e7f
     @pkg id=extbit:testx kind=native tier=community version=0.1.1 :check :pkg.testx.state TestX Harness [.dim IPC & EVMC conformance runner] -> extbit:pkg.install(id="extbit:testx")
       @manifest url=/apps/testx/0.1.1.pui sha256=1fd1c46a5df0644e2420b9359ed0d165d09f7cb62ced41e0fd9fa1f3a272a71d
-@seals role=index digest=sha256 payload=0566d4c8b285f69633afc10e88957a55ea4444fd7bc8511961a6246f092a8c4a
-  @seal key=idx-ci-01 scheme=ed25519 sig=839d0a3bb0ecdead3f992c3c6ce2f18d04a378312077ce92d3a4adf60e87cb0e0e43cdafec19c6de5bb16251200f038033c33bcc80bd52578bb493fc1791ea01
+@seals role=index digest=sha256 payload=26ce9f7e9b6bd2b8bfd96509244a098feb35a58112cdfc0a0b6091fe2805f599
+  @seal key=idx-ci-01 scheme=ed25519 sig=e1ee9cf6f75b9a64f2e788e89475525ba316d4d584430bc7f0266f8116872e26a39273f029f697cab4f11e7080f86fd78791fb4d3298f0010c81669284d65a08

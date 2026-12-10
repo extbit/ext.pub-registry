@@ -9,6 +9,7 @@ import pathlib
 import re
 import subprocess
 import sys
+from typing import NoReturn
 import urllib.error
 import urllib.request
 
@@ -16,30 +17,72 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PUB = ROOT / "pub"
 DEFAULT_CHANNEL_FILE = ROOT / "policy" / "default-channel"
 
-ATTR_RE = re.compile(r'\b([a-zA-Z0-9_]+)=("[^"]*"|\S+)')
+TOKEN_SCAN_RE = re.compile(
+    r'([a-zA-Z_][a-zA-Z0-9_.-]*)=("(?:\\.|[^"\\])*"|[^\s\[]+)'
+    r'|"(?:\\.|[^"\\])*"'
+    r"|(\[|->)"
+    r"|(?:(?!->)[^\s\"\[])+"
+)
 HEX_RE = re.compile(r"^[0-9a-fA-F]+$")
+
+MANIFEST_SUBDIRS = ("extbit", "apps", "shells", "fonts")
+VALID_KINDS = {"native", "shell", "font"}
 
 IMMUTABLE_PATTERNS = (
     re.compile(r"^pub/trust/\d+\.pui$"),
     re.compile(r"^pub/extbit/[^/]+\.pui$"),
     re.compile(r"^pub/apps/[^/]+/[^/]+\.pui$"),
     re.compile(r"^pub/shells/[^/]+/[^/]+\.pui$"),
+    re.compile(r"^pub/fonts/[^/]+/[^/]+\.pui$"),
 )
 PACKAGE_MANIFEST_PATTERNS = IMMUTABLE_PATTERNS[1:]
 
 FORBIDDEN_SUFFIXES = (
-    ".dmg", ".pkg", ".tar", ".tar.gz", ".tgz", ".zip", ".wasm", ".puib",
-    ".key", ".keys", ".pem", ".sec", ".seed", ".env", ".DS_Store",
+    ".dmg", ".pkg", ".tar", ".tar.gz", ".tar.xz", ".tgz", ".xz", ".zip",
+    ".wasm", ".puib", ".ttf", ".otf", ".ttc", ".woff", ".woff2",
+    ".key", ".keys", ".pem", ".sec", ".seed", ".env", ".ds_store",
 )
 
 
+def fail(msg: str) -> NoReturn:
+    print(f"[ERROR] {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def unquote_attr(raw_val: str) -> str:
+    if len(raw_val) >= 2 and raw_val.startswith('"') and raw_val.endswith('"'):
+        return raw_val[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    return raw_val
+
+
 def parse_attrs(line: str) -> dict[str, str]:
-    # Ignore trailing ProtoUI inline prose spans (` [...]`) so prose never shadows tag attributes
-    head = line.split(" [", 1)[0]
+    """Extracts directive key=value attributes while ignoring trailing [...] prose and -> actions."""
     out: dict[str, str] = {}
-    for k, v in ATTR_RE.findall(head):
-        out.setdefault(k, v.strip('"'))
+    for m in TOKEN_SCAN_RE.finditer(line):
+        if m.group(3):
+            break
+        key = m.group(1)
+        if key:
+            out.setdefault(key, unquote_attr(m.group(2)))
     return out
+
+
+def parse_nonneg_int(val: str | None) -> int | None:
+    if val is None or not val.isdigit():
+        return None
+    return int(val)
+
+
+def parse_iso_utc(val: str | None, ctx: str) -> dt.datetime:
+    if not val:
+        fail(f"{ctx}: missing ISO-8601 timestamp")
+    try:
+        parsed = dt.datetime.fromisoformat(val.replace("Z", "+00:00"))
+    except ValueError:
+        fail(f"{ctx}: malformed ISO-8601 timestamp '{val}'")
+    if parsed.tzinfo is None:
+        fail(f"{ctx}: timestamp '{val}' must include UTC timezone ('Z')")
+    return parsed
 
 
 def sha256_file(path: pathlib.Path) -> str:
@@ -52,11 +95,6 @@ def is_nonzero_hex(val: str, expected_len: int | None = None) -> bool:
     if expected_len is not None and len(val) != expected_len:
         return False
     return set(val) != {"0"}
-
-
-def fail(msg: str) -> None:
-    print(f"[ERROR] {msg}", file=sys.stderr)
-    sys.exit(1)
 
 
 def verify_pui_seals_framing(
@@ -88,7 +126,7 @@ def verify_pui_seals_framing(
         fail(f"{path}: unsupported @seals digest '{hdr_attrs.get('digest')}'")
 
     role = hdr_attrs.get("role", "")
-    if role and role.lower() != expected_role.lower():
+    if role.lower() != expected_role.lower():
         fail(f"{path}: @seals role='{role}' does not match expected role '{expected_role}'")
 
     expected_payload_hex = hdr_attrs.get("payload", "").lower()
@@ -127,12 +165,13 @@ def verify_pui_seals_framing(
 def extract_header_seq(text: str, tag: str) -> int:
     for line in text.splitlines():
         s = line.strip()
+        if s == "@seals" or s.startswith("@seals "):
+            break
         if s.startswith(f"{tag} "):
-            attrs = parse_attrs(s)
-            if "seq" in attrs and attrs["seq"].isdigit():
-                return int(attrs["seq"])
-    fail(f"Missing {tag} seq=... header")
-    return 0
+            seq_val = parse_nonneg_int(parse_attrs(s).get("seq"))
+            if seq_val is not None and seq_val >= 1:
+                return seq_val
+    fail(f"Missing or invalid {tag} seq=... header")
 
 
 def git_read_at_ref(ref: str, rel_path: str) -> str | None:
@@ -157,6 +196,17 @@ def git_tree_has_pub(ref: str) -> bool:
     return res.returncode == 0 and bool(res.stdout.strip())
 
 
+def check_pub_tree_hygiene() -> None:
+    for p in sorted(PUB.rglob("*")):
+        if not p.is_file():
+            continue
+        rel_path = p.relative_to(ROOT).as_posix()
+        if rel_path.startswith(("pub/releases/", "pub/installers/")):
+            fail(f"Binary directory path prohibited in Git: {rel_path}")
+        if p.name.startswith("._") or rel_path.lower().endswith(FORBIDDEN_SUFFIXES):
+            fail(f"Binary, secret, or OS sidecar file prohibited inside pub/: {rel_path}")
+
+
 def check_immutability(base_ref: str) -> list[pathlib.Path]:
     cmd = ["git", "diff", "--no-renames", "--name-status", f"{base_ref}...HEAD"]
     out = subprocess.check_output(cmd, cwd=ROOT, text=True).strip()
@@ -171,7 +221,7 @@ def check_immutability(base_ref: str) -> list[pathlib.Path]:
 
         if rel_path.startswith(("pub/releases/", "pub/installers/")):
             fail(f"Binary directory path prohibited in Git: {rel_path}")
-        if status != "D" and (name.startswith("._") or rel_path.endswith(FORBIDDEN_SUFFIXES)):
+        if status != "D" and (name.startswith("._") or rel_path.lower().endswith(FORBIDDEN_SUFFIXES)):
             fail(f"Binary, secret, or OS sidecar file prohibited in Git: {rel_path}")
 
         if any(p.match(rel_path) for p in IMMUTABLE_PATTERNS):
@@ -228,10 +278,15 @@ def check_trust_and_expiry() -> int:
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
+        if line == "@seals" or line.startswith("@seals "):
+            break
         if line.startswith("@trust "):
             attrs = parse_attrs(line)
-            trust_seq = int(attrs["seq"])
-            exp = dt.datetime.fromisoformat(attrs["expires"].replace("Z", "+00:00"))
+            seq_val = parse_nonneg_int(attrs.get("seq"))
+            if seq_val is None or seq_val < 1:
+                fail(f"pub/trust.pui: invalid or missing @trust seq='{attrs.get('seq')}'")
+            trust_seq = seq_val
+            exp = parse_iso_utc(attrs.get("expires"), "pub/trust.pui @trust")
             if exp <= now:
                 fail(f"pub/trust.pui expired at {attrs['expires']}")
         elif line.startswith("@revoked"):
@@ -242,12 +297,10 @@ def check_trust_and_expiry() -> int:
             attrs = parse_attrs(line)
             cur_role = attrs.get("name", "")
             if cur_role == "root":
-                root_quorum = int(attrs.get("quorum", "2"))
-                if root_quorum < 2:
-                    fail(f"pub/trust.pui root quorum must be at least 2 (got {root_quorum})")
-        elif line.startswith("@seals"):
-            in_revoked = False
-            cur_role = ""
+                q_val = parse_nonneg_int(attrs.get("quorum", "2"))
+                if q_val is None or q_val < 2:
+                    fail(f"pub/trust.pui root quorum must be an integer >= 2 (got '{attrs.get('quorum')}')")
+                root_quorum = q_val
         elif line.startswith("@key ") and not in_revoked:
             attrs = parse_attrs(line)
             pub = attrs.get("pub", "")
@@ -255,7 +308,7 @@ def check_trust_and_expiry() -> int:
             if not is_nonzero_hex(pub, expected_len):
                 fail(f"Active key {attrs.get('id')} in role '{cur_role}' has invalid or zeroed pubkey")
             if "expires" in attrs:
-                exp = dt.datetime.fromisoformat(attrs["expires"].replace("Z", "+00:00"))
+                exp = parse_iso_utc(attrs.get("expires"), f"pub/trust.pui @key {attrs.get('id')}")
                 if exp <= now:
                     fail(f"Active key {attrs.get('id')} expired at {attrs['expires']}")
                 if exp <= warn_cutoff:
@@ -275,7 +328,10 @@ def check_install_script() -> None:
         fail("Missing pub/install or pub/install.sha256")
     if (PUB / "install.sh").exists() or (PUB / "install.sh.sha256").exists():
         fail("Legacy pub/install.sh must not be committed in git (use pub/install)")
-    expected = digest_file.read_text(encoding="utf-8").strip().split()[0].lower()
+    parts = digest_file.read_text(encoding="utf-8").strip().split()
+    if not parts:
+        fail("pub/install.sha256 is empty")
+    expected = parts[0].lower()
     actual = sha256_file(script)
     if expected != actual:
         fail(f"install.sha256 mismatch: expected {expected}, actual {actual}")
@@ -285,45 +341,113 @@ def check_install_script() -> None:
             fail(f"pub/install failed POSIX shell syntax check: {res.stderr.strip()}")
 
 
-def check_package_manifests_static() -> list[pathlib.Path]:
+def check_package_manifests_static() -> tuple[list[pathlib.Path], dict[str, dict[str, str]]]:
     manifests: list[pathlib.Path] = []
-    for sub in ("extbit", "apps", "shells"):
+    manifest_meta: dict[str, dict[str, str]] = {}
+
+    for sub in MANIFEST_SUBDIRS:
         base = PUB / sub
         if not base.is_dir():
             continue
         for mf in sorted(base.rglob("*.pui")):
             verify_pui_seals_framing(mf, expected_role="release", min_seals=1)
-            populated_targets = 0
+
+            pkg_id = ""
+            pkg_ver = ""
+            pkg_kind = "native"
             saw_target = False
+            populated_targets: list[dict[str, int | str]] = []
+            cur_tgt: dict[str, int | str] | None = None
+            cur_ind = -1
+
             for raw in mf.read_text(encoding="utf-8").splitlines():
                 line = raw.strip()
-                if not (line.startswith("@target ") or line.startswith("@fetch ")):
+                if not line or line.startswith("#"):
                     continue
-                saw_target = True
-                attrs = parse_attrs(line)
-                url = attrs.get("url", "")
-                sha = attrs.get("sha256", "").lower()
-                size = int(attrs.get("size", "-1"))
+                if line == "@seals" or line.startswith("@seals "):
+                    break
 
-                if not url or not sha or len(sha) != 64 or not HEX_RE.match(sha) or size < 0:
-                    fail(f"{mf}: malformed @target/@fetch attributes: {line}")
-                if url.startswith("http://") or "localhost" in url or "127.0.0.1" in url:
-                    fail(f"{mf}: prohibited cleartext or localhost artifact url '{url}'")
+                ind = len(raw) - len(raw.lstrip(" \t"))
+                if cur_tgt is not None and ind <= cur_ind and not line.startswith("@seal "):
+                    cur_tgt = None
+                    cur_ind = -1
 
-                is_zero_sha = set(sha) == {"0"}
-                if size == 0 and is_zero_sha:
-                    continue
-                if size == 0 or is_zero_sha:
-                    fail(f"{mf}: inconsistent partial zero-placeholder target (size={size}, sha256={sha[:16]}...)")
-                populated_targets += 1
+                if line.startswith("@package "):
+                    p_attrs = parse_attrs(line)
+                    pkg_id = p_attrs.get("id", "")
+                    pkg_ver = p_attrs.get("version", "")
+                    pkg_kind = p_attrs.get("kind", "native")
+                elif line.startswith("@target ") or line.startswith("@fetch "):
+                    saw_target = True
+                    attrs = parse_attrs(line)
+                    tag = line.split(None, 1)[0]
+                    triple = attrs.get("triple", tag)
+                    url = attrs.get("url", "")
+                    sha = attrs.get("sha256", "").lower()
+                    size = parse_nonneg_int(attrs.get("size"))
 
-            if not saw_target or populated_targets == 0:
+                    if not url or not sha or len(sha) != 64 or not HEX_RE.match(sha) or size is None:
+                        fail(f"{mf}: malformed @target/@fetch attributes: {line}")
+                    if url.startswith("http://") or "localhost" in url or "127.0.0.1" in url:
+                        fail(f"{mf}: prohibited cleartext or localhost artifact url '{url}'")
+
+                    is_zero_sha = set(sha) == {"0"}
+                    if size == 0 and is_zero_sha:
+                        if sub in ("shells", "fonts"):
+                            fail(f"{mf}: zero-hash placeholder target prohibited in pub/{sub}/")
+                        cur_tgt = None
+                        cur_ind = -1
+                        continue
+                    if size == 0 or is_zero_sha:
+                        fail(f"{mf}: inconsistent partial zero-placeholder target (size={size}, sha256={sha[:16]}...)")
+
+                    cur_tgt = {"triple": triple, "seals": 0}
+                    cur_ind = ind
+                    populated_targets.append(cur_tgt)
+                elif line.startswith("@seal ") and cur_tgt is not None and ind > cur_ind:
+                    s_attrs = parse_attrs(line)
+                    key_id = s_attrs.get("key", "")
+                    scheme = s_attrs.get("scheme", "").lower()
+                    sig = s_attrs.get("sig", "")
+                    exp_sig_len = 192 if scheme in ("bls12381", "bls12381-agg") else 128
+                    if not key_id or not scheme or not is_nonzero_hex(sig, exp_sig_len):
+                        fail(f"{mf}: invalid or zeroed target @seal signature on '{cur_tgt['triple']}'")
+                    cur_tgt["seals"] = int(cur_tgt["seals"]) + 1
+
+            if not pkg_id or not pkg_ver:
+                fail(f"{mf}: missing @package id or version header")
+            if pkg_ver != mf.stem:
+                fail(f"{mf}: @package version='{pkg_ver}' does not match filename '{mf.name}'")
+            if pkg_kind not in VALID_KINDS:
+                fail(f"{mf}: unsupported @package kind='{pkg_kind}'")
+            if sub == "extbit" and (pkg_id != "extbit" or pkg_kind != "native"):
+                fail(f"{mf}: expected @package id=extbit kind=native (got id='{pkg_id}', kind='{pkg_kind}')")
+            if sub == "apps" and pkg_kind != "native":
+                fail(f"{mf}: expected @package kind=native in pub/apps/ (got '{pkg_kind}')")
+            if sub == "shells" and pkg_kind != "shell":
+                fail(f"{mf}: expected @package kind=shell in pub/shells/ (got '{pkg_kind}')")
+            if sub == "fonts" and pkg_kind != "font":
+                fail(f"{mf}: expected @package kind=font in pub/fonts/ (got '{pkg_kind}')")
+
+            if not saw_target or not populated_targets:
                 fail(f"{mf}: contains zero populated @target/@fetch artifacts")
+            for t in populated_targets:
+                if int(t["seals"]) < 1:
+                    fail(f"{mf}: populated target '{t['triple']}' is missing a child @seal signature")
+
+            rel_mf = mf.relative_to(PUB).as_posix()
+            manifest_meta[rel_mf] = {
+                "id": pkg_id,
+                "version": pkg_ver,
+                "kind": pkg_kind,
+                "sha256": sha256_file(mf),
+            }
             manifests.append(mf)
-    return manifests
+
+    return manifests, manifest_meta
 
 
-def check_channel_indexes(expected_trust_seq: int) -> None:
+def check_channel_indexes(expected_trust_seq: int, manifest_meta: dict[str, dict[str, str]]) -> None:
     now = dt.datetime.now(dt.timezone.utc)
     channel_indexes = sorted((PUB / "channels").glob("*/index.pui"))
     if not channel_indexes:
@@ -334,44 +458,118 @@ def check_channel_indexes(expected_trust_seq: int) -> None:
         verify_pui_seals_framing(index_path, expected_role="index", min_seals=1)
 
         seen_header = False
+        seen_mirror = False
+        in_boot = False
+        boot_ind = -1
+        boot_items: list[tuple[str, str]] = []
+        catalog_vers: dict[str, str] = {}
+        cur_pkg: dict[str, str] | None = None
+        cur_pkg_ind = -1
+
         for raw in index_path.read_text(encoding="utf-8").splitlines():
             line = raw.strip()
-            if line.startswith("@registry "):
+            if not line or line.startswith("#"):
+                continue
+            if line == "@seals" or line.startswith("@seals "):
+                break
+
+            ind = len(raw) - len(raw.lstrip(" \t"))
+            tag = line.split(None, 1)[0]
+
+            if in_boot and ind <= boot_ind and tag != "@bootstrap":
+                in_boot = False
+            if cur_pkg is not None and ind <= cur_pkg_ind and tag != "@pkg":
+                fail(f"{index_path}: @pkg id='{cur_pkg['id']}' missing child @manifest directive")
+
+            if tag == "@registry":
                 seen_header = True
                 attrs = parse_attrs(line)
                 if attrs.get("channel") != ch_dir:
                     fail(f"{index_path}: channel='{attrs.get('channel')}' != directory '{ch_dir}'")
-                if int(attrs.get("seq", "0")) < 1:
+                seq_val = parse_nonneg_int(attrs.get("seq"))
+                if seq_val is None or seq_val < 1:
                     fail(f"{index_path}: invalid seq='{attrs.get('seq')}'")
-                if int(attrs.get("trust_seq", "0")) != expected_trust_seq:
+                t_seq_val = parse_nonneg_int(attrs.get("trust_seq"))
+                if t_seq_val != expected_trust_seq:
                     fail(f"{index_path}: trust_seq={attrs.get('trust_seq')} != {expected_trust_seq}")
-                if "expires" not in attrs:
-                    fail(f"{index_path}: missing expires=... timestamp")
-                exp = dt.datetime.fromisoformat(attrs["expires"].replace("Z", "+00:00"))
+                exp = parse_iso_utc(attrs.get("expires"), f"{index_path} @registry")
                 if exp <= now:
                     fail(f"{index_path}: expired at {attrs['expires']}")
-            elif line.startswith("@mirror "):
+            elif tag == "@mirror":
                 attrs = parse_attrs(line)
                 murl = attrs.get("url", "")
                 if not murl.startswith("https://") or "localhost" in murl or "127.0.0.1" in murl:
                     fail(f"{index_path}: @mirror must use public https:// URL (got '{murl}')")
-            elif line.startswith("@manifest "):
+                seen_mirror = True
+            elif tag == "@bootstrap":
+                in_boot = True
+                boot_ind = ind
+            elif in_boot and tag == "@item":
+                attrs = parse_attrs(line)
+                if attrs.get("required", "false").lower() == "true":
+                    boot_items.append((attrs.get("id", ""), attrs.get("version", "")))
+            elif tag == "@pkg":
+                if cur_pkg is not None:
+                    fail(f"{index_path}: @pkg id='{cur_pkg['id']}' missing child @manifest directive")
+                attrs = parse_attrs(line)
+                pid = attrs.get("id", "")
+                pver = attrs.get("version", "")
+                pkind = attrs.get("kind", "native")
+                if not pid or not pver:
+                    fail(f"{index_path}: @pkg missing id or version: {line}")
+                if pkind not in VALID_KINDS:
+                    fail(f"{index_path}: @pkg '{pid}' has unsupported kind='{pkind}'")
+                if pid in catalog_vers:
+                    fail(f"{index_path}: duplicate @pkg id='{pid}'")
+                cur_pkg = {"id": pid, "version": pver, "kind": pkind}
+                cur_pkg_ind = ind
+            elif tag == "@manifest" and cur_pkg is not None and ind > cur_pkg_ind:
                 attrs = parse_attrs(line)
                 rel_url = attrs.get("url", "").lstrip("/")
                 expected_sha = attrs.get("sha256", "").lower()
                 if not rel_url or not is_nonzero_hex(expected_sha, 64):
                     fail(f"{index_path}: invalid or zeroed @manifest entry: {line}")
+
                 target = PUB / rel_url
                 if not target.exists():
                     fail(f"{index_path}: missing referenced manifest pub/{rel_url}")
-                actual_sha = sha256_file(target)
+
+                mm = manifest_meta.get(rel_url)
+                actual_sha = mm["sha256"] if mm is not None else sha256_file(target)
                 if actual_sha != expected_sha:
                     fail(
                         f"{index_path}: sha256 mismatch for {rel_url} "
                         f"(index={expected_sha}, file={actual_sha})"
                     )
-        if not seen_header:
-            fail(f"{index_path}: missing @registry header")
+                if mm is not None:
+                    if mm["id"] != cur_pkg["id"] or mm["version"] != cur_pkg["version"]:
+                        fail(
+                            f"{index_path}: @pkg ({cur_pkg['id']} v{cur_pkg['version']}) mismatches "
+                            f"pub/{rel_url} (@package {mm['id']} v{mm['version']})"
+                        )
+                    if mm["kind"] != cur_pkg["kind"]:
+                        fail(
+                            f"{index_path}: @pkg '{cur_pkg['id']}' kind='{cur_pkg['kind']}' mismatches "
+                            f"pub/{rel_url} kind='{mm['kind']}'"
+                        )
+
+                catalog_vers[cur_pkg["id"]] = cur_pkg["version"]
+                cur_pkg = None
+                cur_pkg_ind = -1
+
+        if not seen_header or not seen_mirror:
+            fail(f"{index_path}: missing @registry header or @mirror directive")
+        if cur_pkg is not None:
+            fail(f"{index_path}: @pkg id='{cur_pkg['id']}' missing child @manifest directive")
+
+        for bid, bver in boot_items:
+            if not bid or bid not in catalog_vers:
+                fail(f"{index_path}: required @bootstrap item '{bid}' missing from @catalog")
+            if bver and catalog_vers[bid] != bver:
+                fail(
+                    f"{index_path}: @bootstrap item '{bid}' version='{bver}' "
+                    f"mismatches @catalog version='{catalog_vers[bid]}'"
+                )
 
     if not DEFAULT_CHANNEL_FILE.exists():
         fail("Missing policy/default-channel")
@@ -392,21 +590,29 @@ def check_remote_artifacts(manifests: list[pathlib.Path], base_url: str) -> None
     for mf in manifests:
         has_targets = False
         verified_any = False
+        rel_sub = mf.relative_to(PUB).parts[0] if mf.is_relative_to(PUB) else ""
+
         for raw in mf.read_text(encoding="utf-8").splitlines():
             line = raw.strip()
+            if line == "@seals" or line.startswith("@seals "):
+                break
             if not (line.startswith("@target ") or line.startswith("@fetch ")):
                 continue
             has_targets = True
             attrs = parse_attrs(line)
             url = attrs.get("url", "")
             sha = attrs.get("sha256", "").lower()
-            size = int(attrs.get("size", "-1"))
+            size = parse_nonneg_int(attrs.get("size"))
 
-            if not url or not sha:
-                fail(f"{mf}: @target/@fetch missing url or sha256")
-            if size == 0 and set(sha) == {"0"}:
+            if not url or not sha or len(sha) != 64 or not HEX_RE.match(sha) or size is None:
+                fail(f"{mf}: @target/@fetch has malformed url, size, or sha256: {line}")
+
+            is_zero_sha = set(sha) == {"0"}
+            if size == 0 and is_zero_sha:
+                if rel_sub in ("shells", "fonts"):
+                    fail(f"{mf}: zero-hash placeholder target prohibited in pub/{rel_sub}/")
                 continue
-            if size <= 0 or set(sha) == {"0"}:
+            if size <= 0 or is_zero_sha:
                 fail(f"{mf}: partial zero-placeholder target cannot be published: {line}")
             if url.startswith("http://") or "localhost" in url or "127.0.0.1" in url:
                 fail(f"{mf}: invalid non-HTTPS artifact url: {url}")
@@ -452,7 +658,7 @@ def maybe_run_native_verifier() -> None:
     if pathlib.Path(verifier).name == "pkgseal":
         trust = str(PUB / "trust.pui")
         subprocess.check_call([verifier, "verify", trust])
-        for sub in ("extbit", "apps", "shells"):
+        for sub in MANIFEST_SUBDIRS:
             base = PUB / sub
             if base.is_dir():
                 for mf in sorted(base.rglob("*.pui")):
@@ -479,8 +685,7 @@ def main() -> None:
             return
         fail("Missing pub/ directory")
 
-    if any(PUB.rglob("._*")):
-        fail("AppleDouble (._*) sidecar files detected inside pub/")
+    check_pub_tree_hygiene()
 
     added: list[pathlib.Path] = []
     if args.base_ref:
@@ -488,8 +693,8 @@ def main() -> None:
 
     trust_seq = check_trust_and_expiry()
     check_install_script()
-    all_manifests = check_package_manifests_static()
-    check_channel_indexes(trust_seq)
+    all_manifests, manifest_meta = check_package_manifests_static()
+    check_channel_indexes(trust_seq, manifest_meta)
 
     if args.check_remote:
         targets = added if args.base_ref else all_manifests
