@@ -4,25 +4,25 @@
 # ==============================================================================
 # EXT.PUB REGISTRY INDEX — ALPHA CHANNEL (5-day freshness window)
 # ==============================================================================
-@registry id=ext.pub channel=alpha seq=9 trust_seq=1 updated=2026-12-11T14:53:42Z expires=2026-12-16T14:53:42Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
+@registry id=ext.pub channel=alpha seq=10 trust_seq=1 updated=2026-12-11T22:14:14Z expires=2026-12-16T22:14:14Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
   @mirror priority=1 url=https://ext.pub Primary Mirror [.bold CDN]
   @mirror priority=2 url=https://cdn.pub.extbit.com Fallback Mirror [.dim Failover]
 
   # -- Mandatory First-Boot Trio (Installed & Activated in Order) --
   @bootstrap target=:host.triple
-    @item order=1 id=extbit:logx version=0.1.2 required=true
+    @item order=1 id=extbit:logx version=0.1.3 required=true
     @item order=2 id=extbit:settings version=0.1.1 required=true
     @item order=3 id=extbit:shell.default version=0.1.1 required=true
 
   # -- Package Catalog (Pinned by Manifest SHA-256) --
   @catalog
     # Core Host Runtime
-    @pkg id=extbit kind=native tier=certified version=0.1.9 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
-      @manifest url=/extbit/0.1.9.pui sha256=276a3219369a1b3eb45b0f5ff380e84dd1d669d47720e3e98b2eef7a4e0f2d72
+    @pkg id=extbit kind=native tier=certified version=0.1.10 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
+      @manifest url=/extbit/0.1.10.pui sha256=5e1d7da7511b74029773be37f243f0a40dac740bb23969c8f4c55b878031eae2
 
     # Core Host Daemons
-    @pkg id=extbit:logx kind=native tier=core version=0.1.2 :logx :pkg.logx.state Universal Logs [.dim Real-time log stream] -> extbit:pkg.install(id="extbit:logx")
-      @manifest url=/apps/logx/0.1.2.pui sha256=eae2dbfb1bbdf07fcef958dea9caa9a34e0ab1f47c577890e1b7b62e78a3e567
+    @pkg id=extbit:logx kind=native tier=core version=0.1.3 :logx :pkg.logx.state Universal Logs [.dim Real-time log stream] -> extbit:pkg.install(id="extbit:logx")
+      @manifest url=/apps/logx/0.1.3.pui sha256=f388d2c274db1e540d61f9db644a3b2953cf08764b55a0555d0ea2fd80845058
     @pkg id=extbit:settings kind=native tier=core version=0.1.1 :settings :pkg.settings.state Settings [.dim SQLite config store] -> extbit:pkg.install(id="extbit:settings")
       @manifest url=/apps/settings/0.1.1.pui sha256=d8ed8c5dafb5fe8f328b9c40a3609473a172ef44806ae2b6c6c312acab40365c
     @pkg id=extbit:agx kind=native tier=core version=0.1.2 :zap :pkg.agx.state AGX Bit Aggregator [.dim Telemetry & stream router] -> extbit:pkg.install(id="extbit:agx")
@@ -60,5 +60,5 @@
       @manifest url=/apps/demo/0.1.3.pui sha256=19855097f1b638d4cafc71a73f4b5b50ad28d1232bdaf2e0ad84f2f91ef9d95f
     @pkg id=extbit:testx kind=native tier=community version=0.1.1 :check :pkg.testx.state TestX Harness [.dim IPC & EVMC conformance runner] -> extbit:pkg.install(id="extbit:testx")
       @manifest url=/apps/testx/0.1.1.pui sha256=1fd1c46a5df0644e2420b9359ed0d165d09f7cb62ced41e0fd9fa1f3a272a71d
-@seals role=index digest=sha256 payload=ffa074e401f5540cf141fe6dc88207e20f0db945b1c5f4e01777f4100a7e79d2
-  @seal key=idx-ci-01 scheme=ed25519 sig=ab972d61af295c41aa1d2a98a015da67105c111cafda744de55ed3a8253f0f774cc3451e9e00444523afb6830ea4a19fd6af93b306ff7a6ebdec3706c8295f09
+@seals role=index digest=sha256 payload=297424e5db73529337fd970d82be0b2e215e6183c436890b2d8a8aac76618823
+  @seal key=idx-ci-01 scheme=ed25519 sig=136be083f6090ba037e15ee1a9e211a87150cdee0992adbe0693ae4e53cd1dbcc7de2066334abb8aecbc1bce2d03ffe55373c1134c5eb3303abb700301bb3d09
