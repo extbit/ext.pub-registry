@@ -1,0 +1,26 @@
+@protoui:v1
+
+# File pub/shells/sidebar/index.pui
+# ==============================================================================
+# SHELL MANIFEST: extbit:shell.sidebar
+# ==============================================================================
+# @input template_sha256=ae61395550853bb21ec0107f145e8c2411a19da1eaaaf6b20ab3833a70770cf8
+# @input triple=any-pui raw_sha256=e090508e547eddf8df6f2f8b7c7d08e40a2036d8002ce309e5bc9ff698e058c0
+@package id=extbit:shell.sidebar version=0.1.0 kind=shell tier=core :home Sidebar Console Shell [.bold Collapsible left-rail workspace & Cmd+K palette]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Declarative workspace shell layout with collapsible sidebar rail, dynamic slot routing, and Spotlight command palette [.dim.italic Bootstrap #3]
+
+  @requires
+    @host min=0.1.0 max=0.9.x current=:host.version ExtBit Host
+
+  @runtime mode=shell isolation=none autostart=true hotreload=true entry=shell.pui
+
+  @billing model=free Zero Credits [.dim Official console shell]
+
+  @artifacts active=any-pui
+    @target triple=any-pui entry=shell.pui size=2671 sha256=e090508e547eddf8df6f2f8b7c7d08e40a2036d8002ce309e5bc9ff698e058c0 url=/releases/shell.sidebar/0.1.0/shell.pui Cross-Platform ProtoUI Bundle [.mono.dim Declarative PUI]
+      @seal key=rel-2026-main scheme=ed25519 sig=a88247b7796b365c6d18075c6a0ace839a1c1c9ea863ab7f7079a20e6602a031cab55674a4fecefbde366da2bc467e05962e5088c675201adddae29010a9b203
+      @seal key=rel-2026-bak scheme=bip340 sig=09536fee562e72b59c0c106a3a5767874f4f331ac694419b7a9cdc560fd9d592b129ad32936d872a2376a3e48ee97e07010e1a6204fccfac4e013fa9e494eee0
+@seals role=release digest=sha256 payload=4c63044a4e8f19708e1456adcaa120974701158705e7b7760aa6fd8697319244
+  @seal key=rel-2026-main scheme=ed25519 sig=211bf47f0a48ba2349383a28d7d9373eb8625126033d0bc6f495c6243c19d65ed6d3bfe659146beeea8a11246d25975aaa008de3c1c39de8700580814b969a0e
+  @seal key=rel-2026-bak scheme=bip340 sig=2307118e53349e89be70b4053939e24d7c7e46ccca21bfabc60919bf2fa02445c7f6d46b6da95dddd3bdacbf1d04dad259330658880c6ee6111adbe9bdaa9ba7

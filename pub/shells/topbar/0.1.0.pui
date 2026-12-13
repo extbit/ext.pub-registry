@@ -1,0 +1,26 @@
+@protoui:v1
+
+# File pub/shells/topbar/index.pui
+# ==============================================================================
+# SHELL MANIFEST: extbit:shell.topbar
+# ==============================================================================
+# @input template_sha256=f3b51ba38a356447d82f4ccf3ff27689273b3c1b446c46c0d3438fd8383c3efd
+# @input triple=any-pui raw_sha256=25a00feec9d20aa4648b7a1349ea72538e6176e517280f2e38a336aeacbb864b
+@package id=extbit:shell.topbar version=0.1.0 kind=shell tier=core :shells Topbar Console Shell [.bold Compact horizontal workspace rail]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Single-bar top workspace switcher with zero left rail and full-width main viewport
+
+  @requires
+    @host min=0.1.0 max=0.9.x current=:host.version ExtBit Host
+
+  @runtime mode=shell isolation=none autostart=false hotreload=true entry=shell.pui
+
+  @billing model=free Zero Credits [.dim Official console shell]
+
+  @artifacts active=any-pui
+    @target triple=any-pui entry=shell.pui size=2291 sha256=25a00feec9d20aa4648b7a1349ea72538e6176e517280f2e38a336aeacbb864b url=/releases/shell.topbar/0.1.0/shell.pui Cross-Platform ProtoUI Bundle [.mono.dim Declarative PUI]
+      @seal key=rel-2026-main scheme=ed25519 sig=a6f5d26d457dc8178a02d14c6ca597fe2abd23d93f3e100d0b1193f308f55f2463d5dddd8d9497ca973a5c919e40d1b0cfcb8946b235fbcc8b0fe04dfa84a10d
+      @seal key=rel-2026-bak scheme=bip340 sig=0ea0c455ff625df6b727e048994dbc75d130dff8a7a5a65b6077ead11edf6476d524d6e03a865f62b9b882320b077f62b4996ddc2e8525fb19b9a76d0c39a7a8
+@seals role=release digest=sha256 payload=a1529166afd262d24c279fad204a09e086c62a762b45decd0a4ae5f75a658d10
+  @seal key=rel-2026-main scheme=ed25519 sig=8269f0b1a67e948910b74682349829b9a3c77150d6e79c53af7e73f2aaf6929bd4ecd8a7f455985399d44d17fc04449f7d591b4ee7bcc324d13864b19316f00a
+  @seal key=rel-2026-bak scheme=bip340 sig=a370a76e0a49e234c8d569ec208d139d6959a67a640ed6f013ed28f8e5d9711b2d6634bd5b2c5fabffb3b571a534a2758a4a2467ad1848b9fc39effacdf460f1

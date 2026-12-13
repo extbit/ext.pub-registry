@@ -4,25 +4,25 @@
 # ==============================================================================
 # EXT.PUB REGISTRY INDEX — ALPHA CHANNEL (5-day freshness window)
 # ==============================================================================
-@registry id=ext.pub channel=alpha seq=11 trust_seq=1 updated=2026-12-13T09:53:13Z expires=2026-12-18T09:53:13Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
+@registry id=ext.pub channel=alpha seq=12 trust_seq=1 updated=2026-12-13T23:36:17Z expires=2026-12-18T23:36:17Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
   @mirror priority=1 url=https://ext.pub Primary Mirror [.bold CDN]
   @mirror priority=2 url=https://cdn.pub.extbit.com Fallback Mirror [.dim Failover]
 
   # -- Mandatory First-Boot Trio (Installed & Activated in Order) --
   @bootstrap target=:host.triple
-    @item order=1 id=extbit:logx version=0.1.4 required=true
+    @item order=1 id=extbit:logx version=0.1.5 required=true
     @item order=2 id=extbit:settings version=0.1.1 required=true
-    @item order=3 id=extbit:shell.default version=0.1.1 required=true
+    @item order=3 id=extbit:shell.sidebar version=0.1.0 required=true
 
   # -- Package Catalog (Pinned by Manifest SHA-256) --
   @catalog
     # Core Host Runtime
-    @pkg id=extbit kind=native tier=certified version=0.1.11 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
-      @manifest url=/extbit/0.1.11.pui sha256=b77b80294dfbb663acd95e0e9ff347d59a1535ac24bbdd00fd2d93a711cdbe83
+    @pkg id=extbit kind=native tier=certified version=0.1.12 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
+      @manifest url=/extbit/0.1.12.pui sha256=27576ff751fcb0cb9de38e494e6e7165a3610f195596bc8d4cd450d913e19312
 
     # Core Host Daemons
-    @pkg id=extbit:logx kind=native tier=core version=0.1.4 :logx :pkg.logx.state Universal Logs [.dim Real-time log stream] -> extbit:pkg.install(id="extbit:logx")
-      @manifest url=/apps/logx/0.1.4.pui sha256=ace0ab24e22b112d8e7a5c0a7f4560c173731260736ac7bdb777e32ae2253f45
+    @pkg id=extbit:logx kind=native tier=core version=0.1.5 :logx :pkg.logx.state Universal Logs [.dim Real-time log stream] -> extbit:pkg.install(id="extbit:logx")
+      @manifest url=/apps/logx/0.1.5.pui sha256=0b9797b65791ba5af1b06d3d76f6af495dfc3198713729ddadcd3a2729a53d00
     @pkg id=extbit:settings kind=native tier=core version=0.1.1 :settings :pkg.settings.state Settings [.dim SQLite config store] -> extbit:pkg.install(id="extbit:settings")
       @manifest url=/apps/settings/0.1.1.pui sha256=d8ed8c5dafb5fe8f328b9c40a3609473a172ef44806ae2b6c6c312acab40365c
     @pkg id=extbit:agx kind=native tier=core version=0.1.2 :zap :pkg.agx.state AGX Bit Aggregator [.dim Telemetry & stream router] -> extbit:pkg.install(id="extbit:agx")
@@ -48,8 +48,12 @@
       @manifest url=/apps/smart/0.1.3.pui sha256=94e4761cd0df9a44d7926ff9721140611bb4be93c1bcb408e7c51c10a0584d93
 
     # Declarative UI Shells
-    @pkg id=extbit:shell.default kind=shell tier=core version=0.1.1 :home :pkg.shell.default.state Default Console Shell [Split layout & Cmd+K palette] -> extbit:shell.use(id="extbit:shell.default")
-      @manifest url=/shells/default/0.1.1.pui sha256=c0bb3002da0f6339bbfa408504c27edbb474762b27be6bb0e470e10617f4492d
+    @pkg id=extbit:shell.sidebar kind=shell tier=core version=0.1.0 :home :pkg.shell.sidebar.state Sidebar Console Shell [Collapsible sidebar & Cmd+K palette] -> extbit:shell.use(id="extbit:shell.sidebar")
+      @manifest url=/shells/sidebar/0.1.0.pui sha256=886efec8ff0995ad2d17e6096fc97fecc8ceddc68d47b5b9d8686d91edd83323
+    @pkg id=extbit:shell.topbar kind=shell tier=core version=0.1.0 :shells :pkg.shell.topbar.state Topbar Console Shell [.dim Compact horizontal workspace rail] -> extbit:shell.use(id="extbit:shell.topbar")
+      @manifest url=/shells/topbar/0.1.0.pui sha256=cb4a9476a91e0183b17c1a211e5c82998da935b27c3069e6701fc099785b0f3f
+    @pkg id=extbit:shell.zen kind=shell tier=core version=0.1.0 :terminal :pkg.shell.zen.state Zen Focus Shell [.dim Distraction-free menu header & full-bleed frame] -> extbit:shell.use(id="extbit:shell.zen")
+      @manifest url=/shells/zen/0.1.0.pui sha256=1244e87d7bae50da4a6284d9e604acc675a428522523d6f6061de4b7402417ee
 
     # Fonts & Symbol Packs
     @pkg id=extbit:font.nerd-symbols kind=font tier=core version=3.5.1 :font :pkg.font.nerd-symbols.state Nerd Font Symbols [.dim Doom Emacs, Powerline & TUI glyphs] -> extbit:pkg.install(id="extbit:font.nerd-symbols")
@@ -60,5 +64,5 @@
       @manifest url=/apps/demo/0.1.3.pui sha256=19855097f1b638d4cafc71a73f4b5b50ad28d1232bdaf2e0ad84f2f91ef9d95f
     @pkg id=extbit:testx kind=native tier=community version=0.1.1 :check :pkg.testx.state TestX Harness [.dim IPC & EVMC conformance runner] -> extbit:pkg.install(id="extbit:testx")
       @manifest url=/apps/testx/0.1.1.pui sha256=1fd1c46a5df0644e2420b9359ed0d165d09f7cb62ced41e0fd9fa1f3a272a71d
-@seals role=index digest=sha256 payload=c35c02f072656181feaccfde74034cce006735c576d71e866f93146b19d8612b
-  @seal key=idx-ci-01 scheme=ed25519 sig=f57e70f0600277c89ec40ef70e526ccefb11eb855e40a4d5d2d802caa0a489d8b5016755d1f4133df5404b780f1af9245ed31dd81630d0e49915c58b32b0e703
+@seals role=index digest=sha256 payload=5df818752d62824930a9cfcd1bf31bab636acd2c54fb12b0297936e6184cee45
+  @seal key=idx-ci-01 scheme=ed25519 sig=e3af60d275d0a2d955c77e6d762dabb05fb9c35c26e54dfe80d54fe61d76c5aa48a7e64b29d3e6e50915eda6f2157146d9898d7eeab0aec1c0ef752380d40a0c

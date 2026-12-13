@@ -1,0 +1,26 @@
+@protoui:v1
+
+# File pub/shells/zen/index.pui
+# ==============================================================================
+# SHELL MANIFEST: extbit:shell.zen
+# ==============================================================================
+# @input template_sha256=7c320618a98b406d716af95c340853c91b55f8ee5336881316573cf1c9049309
+# @input triple=any-pui raw_sha256=fd010529843f75cd2ee158e7e854a2d3ac6ce815b9bad570d8f484989afc0e56
+@package id=extbit:shell.zen version=0.1.0 kind=shell tier=core :terminal Zen Focus Shell [.bold Distraction-free dropdown header & full-bleed canvas]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Minimalist header bar with a compact @menu workspace selector, Live Log HUD trigger, and maximum viewport space
+
+  @requires
+    @host min=0.1.0 max=0.9.x current=:host.version ExtBit Host
+
+  @runtime mode=shell isolation=none autostart=false hotreload=true entry=shell.pui
+
+  @billing model=free Zero Credits [.dim Official console shell]
+
+  @artifacts active=any-pui
+    @target triple=any-pui entry=shell.pui size=1230 sha256=fd010529843f75cd2ee158e7e854a2d3ac6ce815b9bad570d8f484989afc0e56 url=/releases/shell.zen/0.1.0/shell.pui Cross-Platform ProtoUI Bundle [.mono.dim Declarative PUI]
+      @seal key=rel-2026-main scheme=ed25519 sig=2a864342dca6b94b2adfdeb9d5d3c6dc839ee80a37d29c9f1d23fa4f6a8575fdc6751d2d532344fd84c6b5b3c804d3a5b9c920ab247258b5465931598e29b600
+      @seal key=rel-2026-bak scheme=bip340 sig=418e28e6b10b872e89356a3db06f8f3c6191fdb5422abc078ed8ad46bb35a8a229c68e6f3f0993d239b0856c334bce025c59bb5b903a1c6f85e43df6a1c8d77a
+@seals role=release digest=sha256 payload=04984804ad4fac4b3a0402957b92fc628d6f76d72d8b7e4ea6344f408a15f576
+  @seal key=rel-2026-main scheme=ed25519 sig=68db07ab7b8fcdcb81c32e99250ca13090702f6386bfe9c4cddc7abc31901a2260701c1bb9d85917fc60cc7bc37bbc2e6900379f481215a9bf3ea97ca7c20c0e
+  @seal key=rel-2026-bak scheme=bip340 sig=3acbff19dca5598cea42ce63fcdb85bcd4f6ad264b2fd9940f6d02ca2b981ce9820f2a4784b6efc67aebe5cc54f938633c683d233bc5d4b3b69f4eb1b546ab40
