@@ -2,6 +2,7 @@
 """PR and pre-publish integrity checks for ext.pub-registry."""
 
 import argparse
+import concurrent.futures
 import datetime as dt
 import hashlib
 import os
@@ -9,6 +10,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 from typing import NoReturn
 import urllib.error
 import urllib.request
@@ -185,6 +187,16 @@ def git_read_at_ref(ref: str, rel_path: str) -> str | None:
     return res.stdout if res.returncode == 0 else None
 
 
+def git_read_bytes_at_ref(ref: str, rel_path: str) -> bytes | None:
+    res = subprocess.run(
+        ["git", "show", f"{ref}:{rel_path}"],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+    )
+    return res.stdout if res.returncode == 0 else None
+
+
 def git_tree_has_pub(ref: str) -> bool:
     res = subprocess.run(
         ["git", "ls-tree", "-d", ref, "pub"],
@@ -194,6 +206,60 @@ def git_tree_has_pub(ref: str) -> bool:
         text=True,
     )
     return res.returncode == 0 and bool(res.stdout.strip())
+
+
+def resolve_merge_base(base_ref: str) -> str:
+    res = subprocess.run(
+        ["git", "merge-base", base_ref, "HEAD"],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    mb = res.stdout.strip()
+    return mb if (res.returncode == 0 and mb) else base_ref
+
+
+def collect_diff_entries(base_ref: str) -> tuple[str, list[tuple[str, str]]]:
+    """Diffs merge-base(base_ref, HEAD) against the working tree + untracked files."""
+    mb = resolve_merge_base(base_ref)
+    entries: dict[str, str] = {}
+
+    diff_out = subprocess.check_output(
+        ["git", "diff", "-z", "--no-renames", "--name-status", mb, "--"],
+        cwd=ROOT,
+    )
+    toks = diff_out.decode("utf-8", errors="surrogateescape").split("\0")
+    i = 0
+    while i + 1 < len(toks):
+        st = toks[i]
+        if not st:
+            break
+        if st.startswith(("R", "C")) and i + 2 < len(toks):
+            rel = toks[i + 2]
+            i += 3
+        else:
+            rel = toks[i + 1]
+            i += 2
+        if rel:
+            entries[rel] = st[0]
+
+    untracked_out = subprocess.check_output(
+        ["git", "ls-files", "-z", "--others", "--exclude-standard"],
+        cwd=ROOT,
+    )
+    for rel in untracked_out.decode("utf-8", errors="surrogateescape").split("\0"):
+        if not rel:
+            continue
+        if entries.get(rel) == "D":
+            if git_read_bytes_at_ref(mb, rel) == (ROOT / rel).read_bytes():
+                del entries[rel]
+            else:
+                entries[rel] = "M"
+        else:
+            entries[rel] = "A"
+
+    return mb, sorted((st, rel) for rel, st in entries.items())
 
 
 def check_pub_tree_hygiene() -> None:
@@ -208,15 +274,12 @@ def check_pub_tree_hygiene() -> None:
 
 
 def check_immutability(base_ref: str) -> list[pathlib.Path]:
-    cmd = ["git", "diff", "--no-renames", "--name-status", f"{base_ref}...HEAD"]
-    out = subprocess.check_output(cmd, cwd=ROOT, text=True).strip()
+    mb, diff_entries = collect_diff_entries(base_ref)
     added_pkg_manifests: list[pathlib.Path] = []
-    if not out:
+    if not diff_entries:
         return added_pkg_manifests
 
-    for line in out.splitlines():
-        parts = line.split("\t")
-        status, rel_path = parts[0], parts[-1]
+    for status, rel_path in diff_entries:
         name = pathlib.PurePosixPath(rel_path).name
 
         if rel_path.startswith(("pub/releases/", "pub/installers/")):
@@ -236,7 +299,7 @@ def check_immutability(base_ref: str) -> list[pathlib.Path]:
                 fail(f"Required registry file deleted: {rel_path}")
             if status == "M":
                 tag = "@trust" if rel_path == "pub/trust.pui" else "@registry"
-                prev_txt = git_read_at_ref(base_ref, rel_path)
+                prev_txt = git_read_at_ref(mb, rel_path)
                 if prev_txt is not None:
                     old_seq = extract_header_seq(prev_txt, tag)
                     new_seq = extract_header_seq((ROOT / rel_path).read_text(encoding="utf-8"), tag)
@@ -447,11 +510,14 @@ def check_package_manifests_static() -> tuple[list[pathlib.Path], dict[str, dict
     return manifests, manifest_meta
 
 
-def check_channel_indexes(expected_trust_seq: int, manifest_meta: dict[str, dict[str, str]]) -> None:
+def check_channel_indexes(
+    expected_trust_seq: int, manifest_meta: dict[str, dict[str, str]]
+) -> list[pathlib.Path]:
     now = dt.datetime.now(dt.timezone.utc)
     channel_indexes = sorted((PUB / "channels").glob("*/index.pui"))
     if not channel_indexes:
         fail("No pub/channels/*/index.pui files found")
+    active_rel_manifests: set[str] = set()
 
     for index_path in channel_indexes:
         ch_dir = index_path.parent.name
@@ -533,6 +599,7 @@ def check_channel_indexes(expected_trust_seq: int, manifest_meta: dict[str, dict
                 target = PUB / rel_url
                 if not target.exists():
                     fail(f"{index_path}: missing referenced manifest pub/{rel_url}")
+                active_rel_manifests.add(rel_url)
 
                 mm = manifest_meta.get(rel_url)
                 actual_sha = mm["sha256"] if mm is not None else sha256_file(target)
@@ -582,14 +649,16 @@ def check_channel_indexes(expected_trust_seq: int, manifest_meta: dict[str, dict
         fail("Missing root alias pub/index.pui")
     if root_idx.read_bytes() != default_idx.read_bytes():
         fail(f"pub/index.pui does not match pub/channels/{default_ch}/index.pui")
+    return [PUB / rel for rel in sorted(active_rel_manifests)]
 
 
 def check_remote_artifacts(manifests: list[pathlib.Path], base_url: str) -> None:
     verified_urls: dict[str, tuple[int, str]] = {}
+    pending_downloads: list[tuple[str, int, str]] = []
 
     for mf in manifests:
         has_targets = False
-        verified_any = False
+        saw_populated = False
         rel_sub = mf.relative_to(PUB).parts[0] if mf.is_relative_to(PUB) else ""
 
         for raw in mf.read_text(encoding="utf-8").splitlines():
@@ -622,33 +691,49 @@ def check_remote_artifacts(manifests: list[pathlib.Path], base_url: str) -> None
                 prev_sz, prev_sha = verified_urls[full_url]
                 if prev_sz != size or prev_sha != sha:
                     fail(f"{mf}: conflicting size/sha256 for {full_url}")
-                verified_any = True
+                saw_populated = True
                 continue
 
-            print(f"[INFO] Verifying remote artifact: {full_url}")
+            verified_urls[full_url] = (size, sha)
+            pending_downloads.append((full_url, size, sha))
+            saw_populated = True
+
+        if has_targets and not saw_populated:
+            fail(f"{mf}: contains zero populated @target/@fetch artifacts")
+
+    def verify_one(item: tuple[str, int, str]) -> str | None:
+        full_url, size, sha = item
+        print(f"[INFO] Verifying remote artifact: {full_url}", flush=True)
+        last_err = ""
+        for attempt in range(3):
             h = hashlib.sha256()
             total = 0
             req = urllib.request.Request(full_url, headers={"User-Agent": "extpub-ci-verifier/0.1"})
             try:
                 with urllib.request.urlopen(req, timeout=120) as resp:
                     if resp.status != 200:
-                        fail(f"{full_url} returned HTTP {resp.status}")
-                    while chunk := resp.read(1024 * 256):
-                        h.update(chunk)
-                        total += len(chunk)
-            except urllib.error.URLError as exc:
-                fail(f"{full_url} unreachable: {exc}")
+                        last_err = f"{full_url} returned HTTP {resp.status}"
+                    else:
+                        while chunk := resp.read(1024 * 256):
+                            h.update(chunk)
+                            total += len(chunk)
+                        if total != size:
+                            return f"{full_url} size mismatch: manifest={size}, remote={total}"
+                        if h.hexdigest() != sha:
+                            return f"{full_url} sha256 mismatch: manifest={sha}, remote={h.hexdigest()}"
+                        return None
+            except Exception as exc:
+                last_err = f"{full_url} unreachable: {exc}"
+            if attempt < 2:
+                time.sleep(1.0)
+        return last_err
 
-            if total != size:
-                fail(f"{full_url} size mismatch: manifest={size}, remote={total}")
-            if h.hexdigest() != sha:
-                fail(f"{full_url} sha256 mismatch: manifest={sha}, remote={h.hexdigest()}")
-
-            verified_urls[full_url] = (total, h.hexdigest())
-            verified_any = True
-
-        if has_targets and not verified_any:
-            fail(f"{mf}: contains zero populated @target/@fetch artifacts")
+    if pending_downloads:
+        workers = min(6, len(pending_downloads))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+            errors = [e for e in pool.map(verify_one, pending_downloads) if e]
+        if errors:
+            fail("Remote artifact verification failed:\n  " + "\n  ".join(errors))
 
 
 def maybe_run_native_verifier() -> None:
@@ -675,6 +760,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-ref", help="Git base ref for PR immutability diff (e.g., origin/main)")
     ap.add_argument("--check-remote", action="store_true", help="Verify remote GCS artifacts for new manifests")
+    ap.add_argument(
+        "--remote-scope",
+        choices=("auto", "added", "active", "all"),
+        default="auto",
+        help="Manifest scope for --check-remote (auto: 'added' with --base-ref, else 'active')",
+    )
     ap.add_argument("--origin-url", default="https://ext.pub", help="Primary artifact origin")
     args = ap.parse_args()
 
@@ -694,12 +785,25 @@ def main() -> None:
     trust_seq = check_trust_and_expiry()
     check_install_script()
     all_manifests, manifest_meta = check_package_manifests_static()
-    check_channel_indexes(trust_seq, manifest_meta)
+    active_manifests = check_channel_indexes(trust_seq, manifest_meta)
 
     if args.check_remote:
-        targets = added if args.base_ref else all_manifests
+        scope = args.remote_scope
+        if scope == "auto":
+            scope = "added" if args.base_ref else "active"
+        if scope == "added":
+            if not args.base_ref:
+                fail("--remote-scope=added requires --base-ref")
+            targets = added
+        elif scope == "active":
+            targets = active_manifests
+        else:
+            targets = all_manifests
+
         if targets:
             check_remote_artifacts(targets, args.origin_url)
+        else:
+            print(f"[INFO] Remote artifact check: 0 new manifests to verify (scope={scope}).")
 
     maybe_run_native_verifier()
     print("[OK] Registry verification passed.")
