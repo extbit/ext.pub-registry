@@ -1,0 +1,24 @@
+@protoui:v1
+
+# File pub/extbit.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit (Core Host Runtime)
+# ==============================================================================
+# @input template_sha256=4309bacc179a3f1c004ecca2f5cf9f7a6fa5a402b4abae6cb370b06b04078101
+# @input triple=darwin-arm64 raw_sha256=e524740a06213eb2b6caab67d3e0ebbdd2b31d6c545e341721f0a6ebed3993d9
+@package id=extbit version=0.1.13 tier=certified :extbit2 ExtBit Console Host [.bold Native host runtime]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Native Metal/libvterm host runtime, ProtoUI compositor, and tiered-trust package manager
+
+  @billing model=free Zero Credits [.dim Core host runtime]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=ExtBit.pkg size=3563732 sha256=b1f0778c55312953111ce60b424d9e9a5dec6fa09c8e6096d1fb3de10789687c url=/installers/macos/ExtBit-0.1.13-pre-alpha-darwin-arm64.pkg macOS Apple Silicon [.mono.dim Installer]
+      @seal key=rel-2026-main scheme=ed25519 sig=afc5baa0b6bf48a6139fd63407275c5705dd73dc20998a86bac672485fbee42982d6a2d08699dc0e098194f50b211e2ea42fc0c49cb3bc38c3ca91b8d5bf3c03
+      @seal key=rel-2026-bak scheme=bip340 sig=a6659be6db317c681cd8576d49f98fca55df4ea7e18af4fca58d5128c1a065d0073af340a9fa91b1a9588e88ccd768e30396e2142b8b2d19146cd14d3404fd06
+    @target triple=darwin-x86_64 entry=ExtBit.pkg size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/installers/macos/ExtBit-0.1.13-pre-alpha-darwin-x86_64.pkg macOS Intel [.mono.dim Installer]
+    @target triple=linux-arm64 entry=extbit.tar.gz size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/installers/linux/ExtBit-0.1.13-pre-alpha-linux-arm64.tar.gz Linux ARM64 [.mono.dim Archive]
+    @target triple=linux-x86_64 entry=extbit.tar.gz size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/installers/linux/ExtBit-0.1.13-pre-alpha-linux-x86_64.tar.gz Linux x86_64 [.mono.dim Archive]
+@seals role=release digest=sha256 payload=d5a3fde9d6d8892d5e2c75d99158d40808639129230f624ff0322e0b18f00f85
+  @seal key=rel-2026-main scheme=ed25519 sig=cb4530e509e7f2616e64cf60bd56331d402a3d22aeda7b00b306fed0e16afa8fb926a74f16bde865fdb8fe490e072f39ba10319c2d43d2f00454dcdb9638ad04
+  @seal key=rel-2026-bak scheme=bip340 sig=917622bd4d734e487445a1eee562599155b4841cb97fd0d857e6e6cbaa7b42d289d2ad42af92c63251f119472234a451bcf1c3da51de2a89edabbbfc57f13474
