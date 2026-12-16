@@ -1,0 +1,38 @@
+@protoui:v1
+
+# File pub/apps/agx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:agx
+# ==============================================================================
+# @input template_sha256=08bff16a87df8cc6e86ac368e53e93d39e3f59647b6f565893185664b1f847e1
+# @input triple=darwin-arm64 raw_sha256=544355c631f42c450e5f04287339e491849aa0aeec7f913fa03f41ddf38cc310
+@package id=extbit:agx version=0.1.3 kind=native tier=core :zap AGX Bit Aggregator [.bold Cross-chain telemetry & stream router]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Cross-chain state stream aggregator, BLS quorum verifier, and live telemetry router [.dim.italic Core Aggregator]
+
+  @requires
+    @host min=0.1.0 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:agx protocol=pui-ipc:v1
+    @route view=agx target=main AGX Bit Aggregator [.dim Stream router] -> extbit:nav.route(target="main" view="agx")
+    @cmd name=reset Reset AGX State [.dim Reset aggregator runtime state] -> agx:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Telemetry Cache [.dim Local stream state]
+    @cap net allow=none Network Disabled [.bold.warn IPC-only aggregator]
+
+  @billing model=free Zero Credits [.dim Core telemetry]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=agx size=244464 sha256=6a443a8caadf087eedffadad6feedbe969d09904496ca8c937798077569f89f5 url=/releases/agx/0.1.3/agx-darwin-arm64 macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=f285ae8def89ceded21deb5b6ee23139e5f8770e4d30a3de12dac36fee36f5c8f5b55a073556ac339607ee1ff96411ec713ff404c63dd5d9c946d0ee9b8e4c0f
+      @seal key=rel-2026-bak scheme=bip340 sig=03f9db210ee2ece10feb5cdbe76a14d26ad04786d2c49809e4f4d97290c198849def1ef71db91f33c00ea4f59df346714cf94025f80c2c663e630f0d5c885bc4
+    @target triple=darwin-x86_64 entry=agx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/agx/0.1.3/agx-darwin-x86_64 macOS Intel [.mono.dim Native]
+    @target triple=linux-arm64 entry=agx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/agx/0.1.3/agx-linux-arm64 Linux ARM64 [.mono.dim Native]
+    @target triple=linux-x86_64 entry=agx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/agx/0.1.3/agx-linux-x86_64 Linux x86_64 [.mono.dim Native]
+@seals role=release digest=sha256 payload=da13c6155d22f83740af0946704f2bf917fe9baafa6176b4914a80ae94a724ce
+  @seal key=rel-2026-main scheme=ed25519 sig=47804d2651587c8f3a49ee4a214844cb497f500ecacb521b8629956c8fa2457b9a160540a629e9cbd7831c61d2ab543e20658f707c6390b7af55351b2ecf7002
+  @seal key=rel-2026-bak scheme=bip340 sig=4463741198cfd7e138be5bd45f0b1e311f275fd3d75c8effac71db47128f6523e2c3bc182a01e10d84904434173ba28f7271d0e6aa877a41fc760abea9a8849b

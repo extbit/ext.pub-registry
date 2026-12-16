@@ -1,0 +1,26 @@
+@protoui:v1
+
+# File pub/shells/topbar/index.pui
+# ==============================================================================
+# SHELL MANIFEST: extbit:shell.topbar
+# ==============================================================================
+# @input template_sha256=f3b51ba38a356447d82f4ccf3ff27689273b3c1b446c46c0d3438fd8383c3efd
+# @input triple=any-pui raw_sha256=aa1774e705611f90098ffce01a8a94c2ef85d8d3a3795c3eeb02c75ceaa4dd0c
+@package id=extbit:shell.topbar version=0.1.1 kind=shell tier=core :shells Topbar Console Shell [.bold Compact horizontal workspace rail]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Single-bar top workspace switcher with zero left rail and full-width main viewport
+
+  @requires
+    @host min=0.1.0 max=0.9.x current=:host.version ExtBit Host
+
+  @runtime mode=shell isolation=none autostart=false hotreload=true entry=shell.pui
+
+  @billing model=free Zero Credits [.dim Official console shell]
+
+  @artifacts active=any-pui
+    @target triple=any-pui entry=shell.pui size=2597 sha256=aa1774e705611f90098ffce01a8a94c2ef85d8d3a3795c3eeb02c75ceaa4dd0c url=/releases/shell.topbar/0.1.1/shell.pui Cross-Platform ProtoUI Bundle [.mono.dim Declarative PUI]
+      @seal key=rel-2026-main scheme=ed25519 sig=3f74704fc02389e71bc3be79295312f790664ca8cf68afa1cfb29de1abb0cc7ebeb8d09dfa3a1f527891c4d2086c4e857ac3234815c1c7bbac28780b73a41d00
+      @seal key=rel-2026-bak scheme=bip340 sig=fe21ab2953d6f7426adee988d1e2ca3d37ab58a8ee4939b21c5c7d290124ff9b3a1583b32c05fd777fc4086eb63490e7b9a8c57fcd0c5d83ec962b2563092ed9
+@seals role=release digest=sha256 payload=e7f19176b80d142e43fa6280193774b799e303ae89266093ab173e3319a0f389
+  @seal key=rel-2026-main scheme=ed25519 sig=93920a1c71131f9394f0eb2b02cddc8a9310b34020b2229670085c746fa59827f094966fc46f9cf1228399bf771d5c70e0b1a258065990423323df64caa0e70f
+  @seal key=rel-2026-bak scheme=bip340 sig=ed05ddcf7bf01ab3a097f1bc475b46e0ccf42d9019a2645d47a41ff90af21a1cd689d86ddef8d386d0c12eb53c33068da557f946adc5ee8abc4fdf8c402bcaa1
