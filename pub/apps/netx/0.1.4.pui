@@ -1,0 +1,38 @@
+@protoui:v1
+
+# File pub/apps/netx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:netx
+# ==============================================================================
+# @input template_sha256=f701f0a1f14ac6ca0bc4b8e048c1207140f7e8f39e993390f470a820cc8078a4
+# @input triple=darwin-arm64 raw_sha256=670be6ed873bab48b490acee9afeab2af13448325202fbe0f694eb302796e7bc
+@package id=extbit:netx version=0.1.4 kind=native tier=certified :netx P2P Telemetry [.bold libp2p Yamux/Noise mesh node]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary libp2p peer discovery, RTT ping/pong profiler, swarm PSK isolation, and mesh stream transport daemon [.dim.italic Multi-transport]
+
+  @requires
+    @host min=0.1.0 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:netx protocol=pui-ipc:v1
+    @route view=netx target=main shortcut=Cmd+4 NetX Mesh [.dim Navigation entry] -> extbit:nav.route(target="main" view="netx")
+    @cmd name=peers Toggle Floating Peer Table [.dim Show live peer & bandwidth overlay] -> extbit:pui.toggle(scope="netx" mode="float")
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Peer Store [.dim Swarm key & peer identity store]
+    @cap net allow=all P2P Mesh Transport [.dim TCP / QUIC / Noise sockets]
+
+  @billing model=free Zero Credits [.dim Mesh transport]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=netx size=11231072 sha256=4a061529b154ea4c7499ced942b7db10af6c1bfd112ea3b58506af4cf8f62c0f url=/releases/netx/0.1.4/netx-darwin-arm64 macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=323c8c63ab2c4aa2e16f47515323e176852ddaa5950afd376003dca687e16e3c960ed7f22354006b70627f7fbec504c0f6559f05a34b93f847d2c3dd49d1df0d
+      @seal key=rel-2026-bak scheme=bip340 sig=f191ab058c43b9f4ac290198e4eebf64688b5ce004df20a42bb026e2bbb3adc5e754a76b768cceff471a8519a9a2836f10bfc241f8948fcd1c5693032ed3759f
+    @target triple=darwin-x86_64 entry=netx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/netx/0.1.4/netx-darwin-x86_64 macOS Intel [.mono.dim Native]
+    @target triple=linux-arm64 entry=netx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/netx/0.1.4/netx-linux-arm64 Linux ARM64 [.mono.dim Native]
+    @target triple=linux-x86_64 entry=netx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/netx/0.1.4/netx-linux-x86_64 Linux x86_64 [.mono.dim Native]
+@seals role=release digest=sha256 payload=7b5553448ba31c78aa13c7a2a38139161ffe049853e86ed93def31a5c811cb5b
+  @seal key=rel-2026-main scheme=ed25519 sig=42cf3634ea69ff2b51b7b08a68bec48f62d59f7685cfe64773ba1e0c44fd2711b2dda68ad3c6d0af05fae414550db6db9100993c6c40db2035ed52d021c2c40f
+  @seal key=rel-2026-bak scheme=bip340 sig=3ff2943200736602204145f8c8c252bfa4e7026c8b6f2f675531ce841f1e45febffa16a3b0dfb16fc2d6486ff09ff31e3d40a469adb8c10381340f88ed9ad677
