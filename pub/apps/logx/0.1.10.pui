@@ -1,0 +1,37 @@
+@protoui:v1
+
+# File pub/apps/logx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:logx
+# ==============================================================================
+# @input template_sha256=65aa6427d765522ac068e4555450960aa2a6321b732e4e544f722ca68b83fe97
+# @input triple=darwin-arm64 raw_sha256=44937f8eff049cf21cfebd32e31b83d3089f02e31c35881ed4b66e812382ef4e
+@package id=extbit:logx version=0.1.10 kind=native tier=core :logx Universal Logs [.bold Real-time IPC & daemon log stream]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Global console stdout/stderr interceptor, ring-buffer severity filter, and live HUD/Modal log stream [.dim.italic Bootstrap #1]
+
+  @requires
+    @host min=0.1.0 max=0.9.x current=:host.version ExtBit Host
+
+  @runtime mode=daemon isolation=sandbox autostart=true hotreload=true bin=:host.dir.bin
+    @ipc namespace=extbit:logx protocol=pui-ipc:v1
+    @route view=logx target=main shortcut=Cmd+0 LogX (Logs) [.dim Navigation entry] -> extbit:nav.route(target="main" view="logx")
+    @cmd name=clear Clear Logs [.dim Clear log viewport & ring buffer] -> logx:clear
+    @cmd name=toggle_pause Pause / Resume Logs [.dim Freeze or resume log capture] -> logx:toggle_pause
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Log Storage [.dim Console root access]
+    @cap net allow=none Network Disabled [.bold.warn Air-gapped logger]
+
+  @billing model=free Zero Credits [.dim Core host daemon]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=logx size=391872 sha256=0f803310669ed8a51ad25bd9c6edf7fc49892723e6faf7cd5ebabcdbd16bc1b3 url=/releases/logx/0.1.10/logx-darwin-arm64 macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=6a7ad395a92a0698313f7b7a089148a7b7b3d7c8452b0b59c7997ec42d401dd71af320fdf35fee14139f2f0d4c85724e76f0a389c7ae542bbd4da7165ac4c804
+      @seal key=rel-2026-bak scheme=bip340 sig=15466ee7f16ec8fa8c2d02bb2623b82294ddb8cc97ac49fdfd405dd4b21e5b890efd3b21e5589d55cea546f9d3c2a3768c8eb45764789aa8eb63b68fe6b84350
+    @target triple=darwin-x86_64 entry=logx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/logx/0.1.10/logx-darwin-x86_64 macOS Intel [.mono.dim Native]
+    @target triple=linux-arm64 entry=logx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/logx/0.1.10/logx-linux-arm64 Linux ARM64 [.mono.dim Native]
+    @target triple=linux-x86_64 entry=logx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/logx/0.1.10/logx-linux-x86_64 Linux x86_64 [.mono.dim Native]
+@seals role=release digest=sha256 payload=b3041c407fb08496c13c4e84614d3e403c1c710265613785a9cd9cdc8390da15
+  @seal key=rel-2026-main scheme=ed25519 sig=d4320ef716d76620ad3da7bd1d4b7bcdd4c08e824443f69bbee2d08377a7dc442f12dc94c00bb36d32ee14c40556925131d4a02d92f6923a5490b1336711250c
+  @seal key=rel-2026-bak scheme=bip340 sig=ad495e4daa755cf844ee29035d84c28b2e1d1109423bfcd072eb6b367ac958825a8fa4e3dafb77c0502e39bb4044993b5b973cd63ee35e264456ea6b1303783a

@@ -4,48 +4,48 @@
 # ==============================================================================
 # EXT.PUB REGISTRY INDEX — ALPHA CHANNEL (5-day freshness window)
 # ==============================================================================
-@registry id=ext.pub channel=alpha seq=21 trust_seq=1 updated=2026-12-17T23:50:50Z expires=2026-12-22T23:50:50Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
+@registry id=ext.pub channel=alpha seq=22 trust_seq=1 updated=2026-12-19T01:23:33Z expires=2026-12-24T01:23:33Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
   @mirror priority=1 url=https://ext.pub Primary Mirror [.bold CDN]
   @mirror priority=2 url=https://cdn.pub.extbit.com Fallback Mirror [.dim Failover]
 
   # -- Mandatory First-Boot Trio (Installed & Activated in Order) --
   @bootstrap target=:host.triple
-    @item order=1 id=extbit:logx version=0.1.9 required=true
-    @item order=2 id=extbit:settings version=0.1.4 required=true
+    @item order=1 id=extbit:logx version=0.1.10 required=true
+    @item order=2 id=extbit:settings version=0.1.5 required=true
     @item order=3 id=extbit:shell.sidebar version=0.1.0 required=true
 
   # -- Package Catalog (Pinned by Manifest SHA-256) --
   @catalog
     # Core Host Runtime
-    @pkg id=extbit kind=native tier=certified version=0.1.21 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
-      @manifest url=/extbit/0.1.21.pui sha256=f651c25f7fd3c1b31865a08e7fee4692cffa275871589f1b4e654446bfc9574c
+    @pkg id=extbit kind=native tier=certified version=0.1.22 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
+      @manifest url=/extbit/0.1.22.pui sha256=5ee98c11e2ce14cea5417ea44b21bf04ce0116a01633100e34f1fc841f233558
 
     # Core Host Daemons
-    @pkg id=extbit:logx kind=native tier=core version=0.1.9 :logx :pkg.logx.state Universal Logs [.dim Real-time log stream] -> extbit:pkg.install(id="extbit:logx")
-      @manifest url=/apps/logx/0.1.9.pui sha256=2a9df52c9e8c85ea674e32c498ce99db9a66b58d964f8daec9dd493653a769ac
-    @pkg id=extbit:settings kind=native tier=core version=0.1.4 :settings :pkg.settings.state Settings [.dim SQLite config store] -> extbit:pkg.install(id="extbit:settings")
-      @manifest url=/apps/settings/0.1.4.pui sha256=cf224b4da43b40853123663b684fc26bc9a1cc011c1e84a8b3e1780d37d4ced3
-    @pkg id=extbit:agx kind=native tier=core version=0.1.4 :zap :pkg.agx.state AGX Bit Aggregator [.dim Telemetry & stream router] -> extbit:pkg.install(id="extbit:agx")
-      @manifest url=/apps/agx/0.1.4.pui sha256=174f5ba267077e52e22a0a059163ae0eed2d35c4a92dd798723cea5d33ff4bb3
+    @pkg id=extbit:logx kind=native tier=core version=0.1.10 :logx :pkg.logx.state Universal Logs [.dim Real-time log stream] -> extbit:pkg.install(id="extbit:logx")
+      @manifest url=/apps/logx/0.1.10.pui sha256=173b6fd08972d1e0c918b7cefb3ef40688248957fbb12c2876cfcb226e3f346a
+    @pkg id=extbit:settings kind=native tier=core version=0.1.5 :settings :pkg.settings.state Settings [.dim SQLite config store] -> extbit:pkg.install(id="extbit:settings")
+      @manifest url=/apps/settings/0.1.5.pui sha256=faf29e0ca1c999d6336614570cdabc0e616e5dfb57422bb18ffe73d0ba69f2d6
+    @pkg id=extbit:agx kind=native tier=core version=0.1.5 :zap :pkg.agx.state AGX Bit Aggregator [.dim Telemetry & stream router] -> extbit:pkg.install(id="extbit:agx")
+      @manifest url=/apps/agx/0.1.5.pui sha256=833ff47a786396ea6787ccd57536c9ea8a470f496594e3ead6c3a4fefb26532d
 
     # Certified Protocol & Execution Daemons
-    @pkg id=extbit:vaultx kind=native tier=certified version=0.1.3 :vaultx :pkg.vaultx.state Key Enclave [.bold.italic Hardware-backed signing] -> extbit:pkg.install(id="extbit:vaultx")
-      @manifest url=/apps/vaultx/0.1.3.pui sha256=669a7934cb38b4be73ace245b11b0c24e3fe984837290ca24133fa07d2de261e
-    @pkg id=extbit:rpcx kind=native tier=certified version=0.1.4 :rpcx :pkg.rpcx.state Local RPC Gateway [.dim EVM & UTXO HTTPS proxy] -> extbit:pkg.install(id="extbit:rpcx")
-      @manifest url=/apps/rpcx/0.1.4.pui sha256=7ec8b9d1364ba10959f523f1167ed4dc5aba1b1be20a7f8d50dc3d81cf87271b
-    @pkg id=extbit:netx kind=native tier=certified version=0.1.4 :netx :pkg.netx.state P2P Telemetry [.dim libp2p mesh & peer routing] -> extbit:pkg.install(id="extbit:netx")
-      @manifest url=/apps/netx/0.1.4.pui sha256=2ff11bf7d93efa9c216002b608ad3b817381623a73e96982a76da1e9febb236f
-    @pkg id=extbit:utxox kind=native tier=certified version=0.1.3 :utxox :pkg.utxox.state UTXO Inspector [.dim Script & Taproot debugger] -> extbit:pkg.install(id="extbit:utxox")
-      @manifest url=/apps/utxox/0.1.3.pui sha256=c7e13a8c9697d86c039c27c9d537c96e91c7037fdfe3dc995bc8eece330137ff
-    @pkg id=extbit:evmx kind=native tier=certified version=0.1.3 :inspect :pkg.evmx.state EVM Inspector [.dim Cancun trace & opcode view] -> extbit:pkg.install(id="extbit:evmx")
-      @manifest url=/apps/evmx/0.1.3.pui sha256=f1eaaddb9e8bdb9c108a80cd3855718415c9ff651db2598de572b4305a2d9389
-    @pkg id=extbit:bizx kind=native tier=certified version=0.1.3 :b2b :pkg.bizx.state Commercial Hub [.dim B2B audits & WebFact] -> extbit:pkg.install(id="extbit:bizx")
-      @manifest url=/apps/bizx/0.1.3.pui sha256=6c7b3f28a1b3678023429cf75ea0b08d4d5f849ea38bae9b5b6cdf1af259083d
-    @pkg id=extbit:wasmx kind=native tier=certified version=0.1.3 :terminal :pkg.wasmx.state WASM Executor [.dim.italic WASI sandbox host] -> extbit:pkg.install(id="extbit:wasmx")
-      @manifest url=/apps/wasmx/0.1.3.pui sha256=e5b1ac7ce6f1ce2de74055a4e297e7f22814ad625a1267b128800121d6006bf8
+    @pkg id=extbit:vaultx kind=native tier=certified version=0.1.4 :vaultx :pkg.vaultx.state Key Enclave [.bold.italic Hardware-backed signing] -> extbit:pkg.install(id="extbit:vaultx")
+      @manifest url=/apps/vaultx/0.1.4.pui sha256=398ec9f8783acdb9de0c8b330bf18890440c42b1d46f0c6e0a994b26cd94b0ab
+    @pkg id=extbit:rpcx kind=native tier=certified version=0.1.5 :rpcx :pkg.rpcx.state Local RPC Gateway [.dim EVM & UTXO HTTPS proxy] -> extbit:pkg.install(id="extbit:rpcx")
+      @manifest url=/apps/rpcx/0.1.5.pui sha256=29757cd80261b8e9bde698ebd88b720f682551dae368b32b08d001793f6407b2
+    @pkg id=extbit:netx kind=native tier=certified version=0.1.5 :netx :pkg.netx.state P2P Telemetry [.dim libp2p mesh & peer routing] -> extbit:pkg.install(id="extbit:netx")
+      @manifest url=/apps/netx/0.1.5.pui sha256=1dc6c227bc6d33f584b61dbdf815c0a4f8f4d9580f194babf047bf3a5df69f92
+    @pkg id=extbit:utxox kind=native tier=certified version=0.1.4 :utxox :pkg.utxox.state UTXO Inspector [.dim Script & Taproot debugger] -> extbit:pkg.install(id="extbit:utxox")
+      @manifest url=/apps/utxox/0.1.4.pui sha256=b45cfda1584c24d8cd3a04dbae3b563a840c1fe29ba322f0f48320a6da5168b5
+    @pkg id=extbit:evmx kind=native tier=certified version=0.1.4 :inspect :pkg.evmx.state EVM Inspector [.dim Cancun trace & opcode view] -> extbit:pkg.install(id="extbit:evmx")
+      @manifest url=/apps/evmx/0.1.4.pui sha256=3708531502b1d6bf812bd0275aff47e03e9143b310221dd288e2dfe7b169c677
+    @pkg id=extbit:bizx kind=native tier=certified version=0.1.4 :b2b :pkg.bizx.state Commercial Hub [.dim B2B audits & WebFact] -> extbit:pkg.install(id="extbit:bizx")
+      @manifest url=/apps/bizx/0.1.4.pui sha256=496e75414b46c6199a1f6adbeacdb88c40680719550bc4e639e511f764ec58b6
+    @pkg id=extbit:wasmx kind=native tier=certified version=0.1.4 :terminal :pkg.wasmx.state WASM Executor [.dim.italic WASI sandbox host] -> extbit:pkg.install(id="extbit:wasmx")
+      @manifest url=/apps/wasmx/0.1.4.pui sha256=978d35da6c19e5e72bf83e71b21e20481934ed392c9c364e3561835bad0a8414
 
-    @pkg id=extbit:smart kind=native tier=certified version=0.1.3 :smart :pkg.smart.state Smart Studio [.dim Smart contract, ABI & workflow studio] -> extbit:pkg.install(id="extbit:smart")
-      @manifest url=/apps/smart/0.1.3.pui sha256=94e4761cd0df9a44d7926ff9721140611bb4be93c1bcb408e7c51c10a0584d93
+    @pkg id=extbit:smart kind=native tier=certified version=0.1.4 :smart :pkg.smart.state Smart Studio [.dim Smart contract, ABI & workflow studio] -> extbit:pkg.install(id="extbit:smart")
+      @manifest url=/apps/smart/0.1.4.pui sha256=b9f8a44df415aea6ec33cd9324ab99e702dd6854f8064318364f20e39800788c
 
     # Declarative UI Shells
     @pkg id=extbit:shell.sidebar kind=shell tier=core version=0.1.0 :home :pkg.shell.sidebar.state Sidebar Console Shell [Collapsible sidebar & Cmd+K palette] -> extbit:shell.use(id="extbit:shell.sidebar")
@@ -60,9 +60,9 @@
       @manifest url=/fonts/nerd-symbols/3.5.1.pui sha256=d68764d34d296563d732572fef6def23ea64aafba9ef59d0536fd98c7a5ee9ca
 
     # SDK Showcase & Diagnostics
-    @pkg id=extbit:demo kind=native tier=community version=0.1.5 :play :pkg.demo.state ProtoUI Demo [.dim Widget, overlay & bubble showcase] -> extbit:pkg.install(id="extbit:demo")
-      @manifest url=/apps/demo/0.1.5.pui sha256=47ac7a3e15cd5c1bb0b52d1ebe01ef10de36b465b8d1f6290068b9b651b52401
-    @pkg id=extbit:testx kind=native tier=community version=0.1.2 :check :pkg.testx.state TestX Harness [.dim IPC & EVMC conformance runner] -> extbit:pkg.install(id="extbit:testx")
-      @manifest url=/apps/testx/0.1.2.pui sha256=9cec8453c306ea2aab68e48a4bc47c340275f96a15ddf4ee9694b043188c0d2b
-@seals role=index digest=sha256 payload=6c7087d328b0317d6cd967d11ec2d9b70ee150d691d599796a094c3997abf101
-  @seal key=idx-ci-01 scheme=ed25519 sig=6d5de5c193778d81b390fb588e4c340735e27bc6a5a1317adb8ba55388c600a6cfd0fd2395cda8920876e9c0be7923b533094b0f4b96562a9b73f7bb1504b700
+    @pkg id=extbit:demo kind=native tier=community version=0.1.6 :play :pkg.demo.state ProtoUI Demo [.dim Widget, overlay & bubble showcase] -> extbit:pkg.install(id="extbit:demo")
+      @manifest url=/apps/demo/0.1.6.pui sha256=1236e655377836e942260ad19f812748516e2c562677c4985879d3684be8320b
+    @pkg id=extbit:testx kind=native tier=community version=0.1.3 :check :pkg.testx.state TestX Harness [.dim IPC & EVMC conformance runner] -> extbit:pkg.install(id="extbit:testx")
+      @manifest url=/apps/testx/0.1.3.pui sha256=f4e04afee60e7ab822fbd1827069f83bcfcc5cb9595ec900701c38592cd78f2a
+@seals role=index digest=sha256 payload=8878bde1bb15f36db4c6d8beb18259968f101f674dd242ac297c877f623aa051
+  @seal key=idx-ci-01 scheme=ed25519 sig=f1e2af7444755dfe10f52922eb599c97747d3f015f78faf705874a07f3911c2d04d9a1bf974b2ba7011baabf786072388a5d7b3bc0c12eaf67d1d848fea0ba07
