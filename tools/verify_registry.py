@@ -30,19 +30,28 @@ HEX_RE = re.compile(r"^[0-9a-fA-F]+$")
 MANIFEST_SUBDIRS = ("extbit", "apps", "shells", "fonts")
 VALID_KINDS = {"native", "shell", "font"}
 
+APP_QUORUM_PTR_RE = re.compile(r"^pub/apps/[^/]+/quorum\.pui$")
+APP_QUORUM_ARC_RE = re.compile(r"^pub/apps/[^/]+/quorum/\d+\.pui$")
+
 IMMUTABLE_PATTERNS = (
     re.compile(r"^pub/trust/\d+\.pui$"),
+    APP_QUORUM_ARC_RE,
     re.compile(r"^pub/extbit/[^/]+\.pui$"),
-    re.compile(r"^pub/apps/[^/]+/[^/]+\.pui$"),
+    re.compile(r"^pub/apps/[^/]+/(?!quorum\.pui$)[^/]+\.pui$"),
     re.compile(r"^pub/shells/[^/]+/[^/]+\.pui$"),
     re.compile(r"^pub/fonts/[^/]+/[^/]+\.pui$"),
 )
-PACKAGE_MANIFEST_PATTERNS = IMMUTABLE_PATTERNS[1:]
+PACKAGE_MANIFEST_PATTERNS = IMMUTABLE_PATTERNS[2:]
 
 FORBIDDEN_SUFFIXES = (
     ".dmg", ".pkg", ".tar", ".tar.gz", ".tar.xz", ".tgz", ".xz", ".zip",
     ".wasm", ".puib", ".ttf", ".otf", ".ttc", ".woff", ".woff2",
     ".key", ".keys", ".pem", ".sec", ".seed", ".env", ".ds_store",
+)
+
+PRIVATE_PEER_RE = re.compile(
+    r"(localhost|(^|[^0-9])(127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)|/ip6/(::1|fe80:|fc|fd))",
+    re.IGNORECASE,
 )
 
 
@@ -293,12 +302,16 @@ def check_immutability(base_ref: str) -> list[pathlib.Path]:
             if any(p.match(rel_path) for p in PACKAGE_MANIFEST_PATTERNS):
                 added_pkg_manifests.append(ROOT / rel_path)
 
-        # Modified trust.pui or channel index.pui must strictly increment monotonic seq
-        if rel_path == "pub/trust.pui" or re.match(r"^pub/channels/[^/]+/index\.pui$", rel_path):
+        # Modified trust.pui, apps/<name>/quorum.pui, or channel index.pui must strictly increment monotonic seq
+        if (
+            rel_path == "pub/trust.pui"
+            or APP_QUORUM_PTR_RE.match(rel_path)
+            or re.match(r"^pub/channels/[^/]+/index\.pui$", rel_path)
+        ):
             if status == "D":
                 fail(f"Required registry file deleted: {rel_path}")
             if status == "M":
-                tag = "@trust" if rel_path == "pub/trust.pui" else "@registry"
+                tag = "@trust" if rel_path == "pub/trust.pui" else ("@quorum" if APP_QUORUM_PTR_RE.match(rel_path) else "@registry")
                 prev_txt = git_read_at_ref(mb, rel_path)
                 if prev_txt is not None:
                     old_seq = extract_header_seq(prev_txt, tag)
@@ -384,6 +397,140 @@ def check_trust_and_expiry() -> int:
     return trust_seq
 
 
+def _validate_quorum_file(
+    q_path: pathlib.Path,
+    active_root_ed25519: set[str],
+    check_expiry: bool,
+) -> int:
+    q_hdr: dict[str, str] | None = None
+    seen_kids: set[str] = set()
+    seen_pubs: set[str] = set()
+    now_ts = int(time.time())
+
+    for raw in q_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or line.startswith("@protoui"):
+            continue
+        if line.startswith("@quorum "):
+            if q_hdr is not None:
+                fail(f"{q_path}: multiple @quorum headers prohibited")
+            q_hdr = parse_attrs(line)
+        elif line.startswith("@member ") and q_hdr is not None:
+            if not raw[:1].isspace():
+                fail(f"{q_path}: @member must be indented under @quorum")
+            a = parse_attrs(line)
+            kid = a.get("kid", "")
+            pub = a.get("pub", "")
+            if pub.startswith("ed25519:"):
+                pub = pub[8:]
+            x25519 = a.get("x25519", "")
+            peer = a.get("peer", "")
+            if not kid or kid in seen_kids:
+                fail(f"{q_path}: missing or duplicate @member kid='{kid}'")
+            if not is_nonzero_hex(pub, 64) or pub.lower() in seen_pubs:
+                fail(f"{q_path}: invalid or duplicate @member pubkey on kid='{kid}'")
+            if x25519 and not is_nonzero_hex(x25519, 64):
+                fail(f"{q_path}: invalid @member x25519 pubkey on kid='{kid}'")
+            if peer and PRIVATE_PEER_RE.search(peer):
+                fail(f"{q_path}: private or loopback peer hint '{peer}' prohibited in public registry")
+            seen_kids.add(kid)
+            seen_pubs.add(pub.lower())
+        else:
+            fail(f"{q_path}: unexpected directive: {line}")
+
+    if q_hdr is None:
+        fail(f"{q_path}: missing @quorum header")
+
+    seq_val = parse_nonneg_int(q_hdr.get("seq"))
+    thr_val = parse_nonneg_int(q_hdr.get("threshold"))
+    iss_val = parse_nonneg_int(q_hdr.get("issued"))
+    exp_val = parse_nonneg_int(q_hdr.get("expires", "0"))
+    root_id = q_hdr.get("root", "")
+    sig_hex = q_hdr.get("sig", "")
+
+    if seq_val is None or seq_val < 1:
+        fail(f"{q_path}: invalid @quorum seq='{q_hdr.get('seq')}'")
+    if thr_val is None or thr_val < 1 or thr_val > len(seen_kids):
+        fail(f"{q_path}: invalid threshold={q_hdr.get('threshold')} for {len(seen_kids)} member(s)")
+    if iss_val is None or iss_val < 1 or exp_val is None:
+        fail(f"{q_path}: invalid issued/expires timestamps")
+    if check_expiry and exp_val != 0 and exp_val <= now_ts:
+        fail(f"{q_path}: @quorum expired at {exp_val}")
+    if root_id not in active_root_ed25519:
+        fail(f"{q_path}: root='{root_id}' is not an active Ed25519 Tier-0 root in pub/trust.pui")
+    if not is_nonzero_hex(sig_hex, 128):
+        fail(f"{q_path}: invalid or zeroed @quorum signature")
+    return seq_val
+
+
+def check_app_quorums() -> None:
+    apps_dir = PUB / "apps"
+    if not apps_dir.is_dir():
+        return
+
+    active_root_ed25519: set[str] = set()
+    for trust_cand in (PUB / "trust.pui", PUB / "trust" / "1.pui"):
+        if not trust_cand.exists():
+            continue
+        in_root = False
+        for raw in trust_cand.read_text(encoding="utf-8").splitlines():
+            s = raw.strip()
+            if s == "@seals" or s.startswith("@seals "):
+                break
+            if s.startswith("@role "):
+                in_root = parse_attrs(s).get("name") == "root"
+            elif s.startswith("@revoked"):
+                in_root = False
+            elif in_root and s.startswith("@key "):
+                a = parse_attrs(s)
+                if (
+                    a.get("scheme", "").lower() == "ed25519"
+                    and a.get("status", "") != "revoked"
+                    and a.get("revoked", "") != "true"
+                    and is_nonzero_hex(a.get("pub", ""), 64)
+                ):
+                    active_root_ed25519.add(a.get("id", ""))
+
+    for app_dir in sorted(p for p in apps_dir.iterdir() if p.is_dir()):
+        quorum_file = app_dir / "quorum.pui"
+        quorum_dir = app_dir / "quorum"
+        if not quorum_file.exists() and not quorum_dir.exists():
+            continue
+        rel_app = app_dir.relative_to(ROOT).as_posix()
+        if quorum_dir.exists() and not quorum_file.exists():
+            fail(f"Missing {rel_app}/quorum.pui alongside {rel_app}/quorum/")
+        if not quorum_dir.is_dir():
+            fail(f"No archived {rel_app}/quorum/<seq>.pui found alongside {rel_app}/quorum.pui")
+
+        archive_files = [p for p in quorum_dir.rglob("*") if p.is_file()]
+        for p in archive_files:
+            if p.parent != quorum_dir or p.suffix != ".pui" or not p.stem.isdigit():
+                fail(f"Invalid quorum archive path inside {rel_app}/quorum/: {p.relative_to(ROOT).as_posix()}")
+
+        archives = sorted(archive_files, key=lambda p: int(p.stem))
+        if not archives:
+            fail(f"No archived {rel_app}/quorum/<seq>.pui found alongside {rel_app}/quorum.pui")
+
+        for idx, arc in enumerate(archives, start=1):
+            if int(arc.stem) != idx:
+                fail(f"Non-contiguous quorum archive filename in {rel_app}/quorum/: {arc.name} (expected {idx}.pui)")
+            arc_seq = _validate_quorum_file(arc, active_root_ed25519, check_expiry=False)
+            if arc_seq != idx:
+                fail(f"{arc}: @quorum seq={arc_seq} mismatches filename {arc.name}")
+
+        latest_archive = archives[-1]
+        if quorum_file.read_bytes() != latest_archive.read_bytes():
+            fail(f"{rel_app}/quorum.pui does not match latest archive {latest_archive.name}")
+        quorum_seq = _validate_quorum_file(quorum_file, active_root_ed25519, check_expiry=True)
+        if quorum_seq != int(latest_archive.stem):
+            fail(f"{rel_app}/quorum.pui seq={quorum_seq} mismatches {latest_archive.name}")
+
+
+def is_app_quorum_path(mf: pathlib.Path) -> bool:
+    rel_parts = mf.relative_to(PUB).parts
+    return len(rel_parts) >= 3 and rel_parts[0] == "apps" and rel_parts[2] in ("quorum.pui", "quorum")
+
+
 def check_install_script() -> None:
     script = PUB / "install"
     digest_file = PUB / "install.sha256"
@@ -413,6 +560,8 @@ def check_package_manifests_static() -> tuple[list[pathlib.Path], dict[str, dict
         if not base.is_dir():
             continue
         for mf in sorted(base.rglob("*.pui")):
+            if is_app_quorum_path(mf):
+                continue
             verify_pui_seals_framing(mf, expected_role="release", min_seals=1)
 
             pkg_id = ""
@@ -747,6 +896,8 @@ def maybe_run_native_verifier() -> None:
             base = PUB / sub
             if base.is_dir():
                 for mf in sorted(base.rglob("*.pui")):
+                    if is_app_quorum_path(mf):
+                        continue
                     subprocess.check_call([verifier, "verify", str(mf), "--trust", trust])
         for idx in sorted((PUB / "channels").glob("*/index.pui")):
             subprocess.check_call([
@@ -783,6 +934,7 @@ def main() -> None:
         added = check_immutability(args.base_ref)
 
     trust_seq = check_trust_and_expiry()
+    check_app_quorums()
     check_install_script()
     all_manifests, manifest_meta = check_package_manifests_static()
     active_manifests = check_channel_indexes(trust_seq, manifest_meta)
