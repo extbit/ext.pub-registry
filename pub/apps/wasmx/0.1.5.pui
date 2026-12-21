@@ -1,0 +1,38 @@
+@protoui:v1
+
+# File pub/apps/wasmx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:wasmx
+# ==============================================================================
+# @input template_sha256=3ba1e9fa2678e5a4fe88b6ebb72241398db6126608a6e0949375d0c9ffbf0346
+# @input triple=darwin-arm64 raw_sha256=579861153b6de0878940cf68c89b6c5aefa84c55aed98090ffc9470264892093
+@package id=extbit:wasmx version=0.1.5 kind=native tier=certified :terminal WASM Executor [.bold Sandboxed WebAssembly & WASI host]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Capability-confined WebAssembly module executor and WASI syscall inspector for community extensions [.dim.italic WASI Preview]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:wasmx protocol=pui-ipc:v1
+    @route view=wasmx target=main WASMx Executor [.dim Navigation entry] -> extbit:nav.route(target="main" view="wasmx")
+    @cmd name=reset Reset WASMx Runtime [.dim Restore WASI executor state] -> wasmx:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=ro Module Store [.dim Read-only WASM module cache]
+    @cap net allow=none Network Disabled [.bold.warn Air-gapped WASI sandbox]
+
+  @billing model=free Zero Credits [.dim Local WASI runtime]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=wasmx size=74395 sha256=015ba63acb5b5a3226b206de5677495718f6696bfcd826e48f09b929e13e5881 url=/releases/wasmx/0.1.5/wasmx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=b757de688766c003a585fb907837e824d025a8aaee2525b96603fc5ecc0f4441c82e7377ac9473f17d384930ae3aa8e8feb0c7e89140ef89dd94d66e4a64d001
+      @seal key=rel-2026-bak scheme=bip340 sig=4b1a12a3405fbe2df5f0d242fc38bfe798a4f093251ece5a3f265eacb3428fb183b1d48c8f04213d46056a56fd8086d8717589470d8d1ef9b97a4e5bac6ea1f6
+    @target triple=darwin-x86_64 entry=wasmx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/wasmx/0.1.5/wasmx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+    @target triple=linux-arm64 entry=wasmx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/wasmx/0.1.5/wasmx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+    @target triple=linux-x86_64 entry=wasmx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/wasmx/0.1.5/wasmx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+@seals role=release digest=sha256 payload=5c22fcf9ef0a52d88f3594de4bdc8f9bbf702f515f495cece8d1e90db5e39edc
+  @seal key=rel-2026-main scheme=ed25519 sig=b4a8c11060bc22297d1c570b1ea9bb3e53f7b686943213906ff7255966907e47422ffb49e9c6bd63e144804ee210e6a2ab0eb760368d56a2b4e4e6144979900a
+  @seal key=rel-2026-bak scheme=bip340 sig=5fbb999cd090d371e8d52dbec7df64f967faffec9f8b31d733797b99648a990a35f93aaa7b77a1387a6195c982e9185288c7c0bab0fc77136894f2eddcdf6cb4

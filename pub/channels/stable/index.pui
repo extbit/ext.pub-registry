@@ -4,7 +4,7 @@
 # ==============================================================================
 # EXT.PUB REGISTRY INDEX — STABLE CHANNEL (14-day freshness window)
 # ==============================================================================
-@registry id=ext.pub channel=stable seq=3 trust_seq=1 updated=2026-12-09T09:13:50Z expires=2026-12-23T09:13:50Z ExtBit Registry [.dim.italic Official certified stable index]
+@registry id=ext.pub channel=stable seq=4 trust_seq=1 updated=2026-12-21T07:47:08Z expires=2027-01-04T07:47:08Z ExtBit Registry [.dim.italic Official certified stable index]
   @mirror priority=1 url=https://ext.pub Primary Mirror [.bold CDN]
   @mirror priority=2 url=https://cdn.pub.extbit.com Fallback Mirror [.dim Failover]
 
@@ -21,5 +21,5 @@
       @manifest url=/apps/settings/0.1.1.pui sha256=d8ed8c5dafb5fe8f328b9c40a3609473a172ef44806ae2b6c6c312acab40365c
     @pkg id=extbit:shell.default kind=shell tier=core version=0.1.1 :home :pkg.shell.default.state Default Console Shell [Split layout & Cmd+K palette] -> extbit:shell.use(id="extbit:shell.default")
       @manifest url=/shells/default/0.1.1.pui sha256=c0bb3002da0f6339bbfa408504c27edbb474762b27be6bb0e470e10617f4492d
-@seals role=index digest=sha256 payload=1c02d3d00b3f4d052366a21dc5870410d0ebf0be243aef153bcc4d7994ea5963
-  @seal key=idx-ci-01 scheme=ed25519 sig=b1575d70f41cc888686dc4c3a323196ebbceed8d8b6871021cfcd3212e03a473a2854c72ee7da3e8acceb30b267f8d116340162a781bc0b9938939d75d614906
+@seals role=index digest=sha256 payload=6d094fffacfbe5fffdc582a5f665bbdcf2c12923a743cc2a2779c1fa8d3b3344
+  @seal key=idx-ci-01 scheme=ed25519 sig=5d5d7786f6f2e9acc92299e3a4ecd7401b07a53353e53cd0c49f80b8c53957b0ac49eb443bb5c77c0b3ee5dff1f7c7d5bedb1f0e9d65db1dd7560e18eb75950d

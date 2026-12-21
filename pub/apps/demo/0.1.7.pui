@@ -1,0 +1,35 @@
+@protoui:v1
+
+# File pub/apps/demo.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:demo
+# ==============================================================================
+# @input template_sha256=24a54935f360a97fe906a25cd8432b6dc4a2b6c002e2513ddd2fb19bd53ad5d4
+# @input triple=darwin-arm64 raw_sha256=5b11d12cb0fbec032eb4d679551e46f496942a62d5164ee29caf65e08e3d5fd7
+@package id=extbit:demo version=0.1.7 kind=native tier=community :play ProtoUI Demo [.bold Interactive widget, modal & bubble showcase]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Reference ProtoUI application demonstrating inline bars, global modals, floating HUDs, and confidential PM bubbles [.dim.italic SDK Showcase]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:demo protocol=pui-ipc:v1
+    @route view=app.demo target=main ProtoUI Demo [.dim Dev showcase] -> extbit:app.open("demo" mode="dev")
+
+  @capabilities
+    @cap net allow=none Network Disabled [.bold.warn Air-gapped showcase]
+
+  @billing model=free Zero Credits [.dim SDK reference]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=demo size=90606 sha256=5e96b1c0fd8e132c66ea7a413f1148885daccfa806a2bae0ac648f6c6a30e45d url=/releases/demo/0.1.7/demo-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=48af9c6775246eb16f9956e044889601203cdc3a983e941c9a7adc9a38c09b7839066bc5e46e18fb213d9daaf4c249c6142fd7c90acd665fa0c6faf8bc807007
+      @seal key=rel-2026-bak scheme=bip340 sig=bc6970960c81019454b651c8b961c60be790a613366d40c0ea931a2ca985deb7a209af10cdf9c2718e69f2e45ae7122ae96541baf28ea48887d99917575c7e12
+    @target triple=darwin-x86_64 entry=demo size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/demo/0.1.7/demo-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+    @target triple=linux-arm64 entry=demo size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/demo/0.1.7/demo-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+    @target triple=linux-x86_64 entry=demo size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/demo/0.1.7/demo-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+@seals role=release digest=sha256 payload=20c452f37ae878df5fa5639a1c5a07199c73a859eee139b28737c222d45c6a6b
+  @seal key=rel-2026-main scheme=ed25519 sig=828634b54d92d27b4e36f5519c7f2ff5fd731eadcea24487274ae0aff550a296611f4a45f269d51875339fc6233cd5c81fc56728ae6f2fbce77ea493d954c307
+  @seal key=rel-2026-bak scheme=bip340 sig=7782ccc12b219eace7b5b01ad951c5d1c15fa65fc6734a5611e3bf5e5667eacd70e913b697505a5c01374f67960b3875462bef8f7ae2b9c644fda3ec7c037925

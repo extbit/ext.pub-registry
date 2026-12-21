@@ -1,0 +1,37 @@
+@protoui:v1
+
+# File pub/apps/settings.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:settings
+# ==============================================================================
+# @input template_sha256=acb1872d6b2cfeae243a1f7512373023fe33c140bde3cde4475b1f520f3180fa
+# @input triple=darwin-arm64 raw_sha256=0363cadb7a74ecb6c5fd3df809e7b21998388ac722305017465938e62b411197
+@package id=extbit:settings version=0.1.6 kind=native tier=core :settings Settings Daemon [.bold SQLite configuration & schema store]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Clustered SQLite configuration store and live PUI settings schema broker [.dim.italic Bootstrap #2]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+
+  @runtime mode=daemon isolation=sandbox autostart=true hotreload=true bin=:host.dir.bin
+    @ipc namespace=extbit:settings protocol=pui-ipc:v1
+    @route view=settings target=main shortcut=Cmd+9 Settings [.dim Navigation entry] -> extbit:nav.route(target="main" view="settings")
+    @cmd name=reset Reset All Settings [.dim Clear persisted SQLite overrides] -> settings:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Settings DB [.dim SQLite settings.db store]
+    @cap net allow=none Network Disabled [.bold.warn Local config store]
+
+  @billing model=free Zero Credits [.dim Core host daemon]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=settings size=108162 sha256=f409edbd4c2839de0225e9d34868b2fc57c2ff1a5b9ed103d84886cf31ebc7e3 url=/releases/settings/0.1.6/settings-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=94d8ebe415d0240f52f5d0ea8e1011ca5597dd0a1a87dcd55af0ddcd7a722dd8b86d08449e22de153636d2f37a4d109c2e9e58eebb6a58c36ce95b09d698a00d
+      @seal key=rel-2026-bak scheme=bip340 sig=1bb4dd26aa729b7406fdb51d22d3cb2bea3f27b45e15d8954c250e8ef5ec111b7a344b088d4d1088f4f5d793922754b352eaf0af3a545cce83c214df34f752be
+    @target triple=darwin-x86_64 entry=settings size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/settings/0.1.6/settings-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+    @target triple=linux-arm64 entry=settings size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/settings/0.1.6/settings-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+    @target triple=linux-x86_64 entry=settings size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/settings/0.1.6/settings-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+@seals role=release digest=sha256 payload=176abac2bf8ef5011639f9a80ec00c646034058b0b2e11b1cb53fd19505b57d9
+  @seal key=rel-2026-main scheme=ed25519 sig=e2a0fde5255a43d2ad211d144710c131adb42a3fc12591d17aa25be6fd8cb04e91695b07380c4e2b655cbdd8af6914649951ade04394c6d66b23027635d73904
+  @seal key=rel-2026-bak scheme=bip340 sig=e4fcd0c94fff81bc76a59f69ede6077150ec2c23859cbce423e638e266211454a2dd8edd680d8733abe4842ba6822462d556f218264f101fc074a067c2bf9f8b

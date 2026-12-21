@@ -1,0 +1,38 @@
+@protoui:v1
+
+# File pub/apps/smart.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:smart
+# ==============================================================================
+# @input template_sha256=2981bfabd6a4ba10e534976a96f6eb63f8f48287de37fe6ed6ef56d92474530a
+# @input triple=darwin-arm64 raw_sha256=c28dd5f97b505e685864beaac3de9253aeca0a4cb611ca8ff3b4b1aca954a345
+@package id=extbit:smart version=0.1.5 kind=native tier=certified :smart Smart Studio [.bold Smart contract, ABI & workflow intelligence]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Interactive smart contract composer, ABI calldata encoder/decoder, and automated PUI workflow assistant [.dim.italic Contract & Agent Studio]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:smart protocol=pui-ipc:v1
+    @route view=smart target=main Smart Studio [.dim Navigation entry] -> extbit:nav.route(target="main" view="smart")
+    @cmd name=reset Reset Smart Studio [.dim Clear active workspace & session state] -> smart:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Smart Workspace [.dim Local ABI, script & session cache]
+    @cap net allow=none Network Disabled [.bold.warn IPC-only sandbox; change to allow=all for HTTPS APIs]
+
+  @billing model=free Zero Fee [.dim Certified studio]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=smart size=3573361 sha256=a8f558cd3e2936bdd49f45ff628297ae0cbb74ced45f346fbd6830b57fb5bc04 url=/releases/smart/0.1.5/smart-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=f9dd0439cc2bf415c16b355a87843f725d8884c1ad653ce426870ce2764fcb0189064c4a19fb78f6209f9174879f076d2c34c789eef3b88fdf93501c2a8c3d09
+      @seal key=rel-2026-bak scheme=bip340 sig=5a70ec7b18ef8885b12a740ab7aac050a4344e0f7710243e582a8c7fa549ab7f31545167c63d788b4a78b5add0988308d60de2515e9839467abe775e2182436a
+    @target triple=darwin-x86_64 entry=smart size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/smart/0.1.5/smart-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+    @target triple=linux-arm64 entry=smart size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/smart/0.1.5/smart-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+    @target triple=linux-x86_64 entry=smart size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/smart/0.1.5/smart-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+@seals role=release digest=sha256 payload=613f0967acf3eb91364863d4e5eb450d054f2ff7773615448890a712b7aa8e43
+  @seal key=rel-2026-main scheme=ed25519 sig=b2a91df3a3fa08cd85ebd92c1ec94f4a2e674c692f32a36907e8c9727a65148af875aa1b47b7e80f833e322b9171e65b2b154adfbf6a23a49af139e6e762f001
+  @seal key=rel-2026-bak scheme=bip340 sig=6932fa8cd7b2d10b20698d4b2bdfa7b25f2dde01ffcaa9f9bd3d76ebe946a377a9a5bae5fc7aa6dca74a27b5517bb019be8cfb61727abe0abaec59d2f93f7c1f

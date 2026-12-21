@@ -1,0 +1,39 @@
+@protoui:v1
+
+# File pub/apps/testx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:testx
+# ==============================================================================
+# @input template_sha256=89d68ff9eca0ed78744baa73a6f840b1b7646fb5c45974cc44c7b8115827a340
+# @input triple=darwin-arm64 raw_sha256=459b8314f38f1dd8c76986071fef4b6cbf1d7352e76d951051f33943d0e42ee7
+@package id=extbit:testx version=0.1.4 kind=native tier=community :check TestX Harness [.bold IPC, JSON-RPC & EVMC conformance runner]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Automated integration and conformance runner exercising RPCX HTTPS JSON-RPC 2.0 and EVMX Cancun bytecode suites [.dim.italic Diagnostics]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:testx protocol=pui-ipc:v1
+    @route view=testx target=main TestX Runner [.dim Conformance suite] -> extbit:nav.route(target="main" view="testx")
+    @cmd name=all Run All Conformance Suites [.dim Execute Curl + Foundry Cast suites] -> testx:all
+    @cmd name=curl Run Curl JSON-RPC Suite [.dim Verify HTTPS JSON-RPC endpoints] -> testx:curl
+    @cmd name=cast Run Cast EVM Suite [.dim Verify Cancun EVM eth_call execution] -> testx:cast
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Test Artifacts [.dim Diagnostic output]
+    @cap net allow=all Loopback HTTPS Probe [.dim Connects to localhost:8545 RPCX]
+
+  @billing model=free Zero Credits [.dim Diagnostic suite]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=testx size=87546 sha256=453a183080acea4a4d768f8de261c07e72c911bfe889ff3c7ad79ab98710c6e9 url=/releases/testx/0.1.4/testx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=3b22990eba5d3cef0eb927c3cb1dcb4413b136c8026d8b123c3a95bb38cdd6ffbad79b39f5151a4506d3deac5df15c699b2b3b4c8361681c7b92f310cff1740e
+      @seal key=rel-2026-bak scheme=bip340 sig=6ce4166189e9c2ccdb129e1fa93771f7d84e638125762d93d6427c23e8ab4acfd0b8738ac3375230e695691f4fffa65d31e870cd2a994a200593e228e8e536de
+    @target triple=darwin-x86_64 entry=testx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/testx/0.1.4/testx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+    @target triple=linux-arm64 entry=testx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/testx/0.1.4/testx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+    @target triple=linux-x86_64 entry=testx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/testx/0.1.4/testx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+@seals role=release digest=sha256 payload=0c9baec0dfc445741f80342b0190273e60203fc50c1a5d38545e356d71fbbdb5
+  @seal key=rel-2026-main scheme=ed25519 sig=8a30d58f6d9bbb0069378a15e242486856bf921e45f17ea689b33dc0fd8c1fa99482627fa438cbab412dba8d5974e5da4dfd0d2552a8c96861bea0bb1fbe6b0f
+  @seal key=rel-2026-bak scheme=bip340 sig=78630c5bad3560a6fcf5d487ff625bfe4a437d7be6aba939b9309fd1626b6590041d6d0c8cfd53233f7904bdd983ab8ee6b35bfc72a8d9c8e96f59ea368fc441
