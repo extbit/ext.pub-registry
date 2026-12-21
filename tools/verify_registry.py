@@ -44,7 +44,7 @@ IMMUTABLE_PATTERNS = (
 PACKAGE_MANIFEST_PATTERNS = IMMUTABLE_PATTERNS[2:]
 
 FORBIDDEN_SUFFIXES = (
-    ".dmg", ".pkg", ".tar", ".tar.gz", ".tar.xz", ".tgz", ".xz", ".zip",
+    ".bz2", ".dmg", ".gz", ".pkg", ".tar", ".tar.gz", ".tar.xz", ".tgz", ".xz", ".zip", ".zst",
     ".wasm", ".puib", ".ttf", ".otf", ".ttc", ".woff", ".woff2",
     ".key", ".keys", ".pem", ".sec", ".seed", ".env", ".ds_store",
 )
@@ -857,7 +857,10 @@ def check_remote_artifacts(manifests: list[pathlib.Path], base_url: str) -> None
         for attempt in range(3):
             h = hashlib.sha256()
             total = 0
-            req = urllib.request.Request(full_url, headers={"User-Agent": "extpub-ci-verifier/0.1"})
+            req = urllib.request.Request(
+                full_url,
+                headers={"User-Agent": "extpub-ci-verifier/0.1", "Accept-Encoding": "identity"},
+            )
             try:
                 with urllib.request.urlopen(req, timeout=120) as resp:
                     if resp.status != 200:
