@@ -1,0 +1,41 @@
+@protoui:v1
+
+# File private/pub/apps/bizx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:bizx
+# ==============================================================================
+# @input template_sha256=1b457e0ea7c76155f99b21fd62e371371796115a3f2be6ad01a2ee6fabbe03a2
+# @input triple=darwin-arm64 raw_sha256=bfaa0f33e553a55267eca347f7309805dd67c29be4573791d41557e90ca2b50b
+@package id=extbit:bizx version=0.1.12 kind=native tier=certified :b2b Commercial Hub [.bold Credits, Audits, App Certification, WebFact & Stripe]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Prepaid ExtBit Credits (zero-host Stripe checkout & VaultX Ed25519 grants), smart contract audits, PUI app certification, WebFact attestations, and developer payouts [.dim.italic Credits, B2B & Commerce]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:bizx protocol=pui-ipc:v1
+    @route view=bizx target=main shortcut=Cmd+8 BizX Hub [.dim Credits & commercial services] -> extbit:nav.route(target="main" view="bizx")
+    @cmd name=credits Buy ExtBit Credits [.dim Open zero-host Stripe checkout & credit grants] -> extbit:modal.open(view="modal.buy_credits")
+    @cmd name=audit Request Security Audit [.dim Open enterprise audit request dialog] -> extbit:modal.open(view="audit")
+    @cmd name=reset Reset BizX Hub [.dim Restore BizX workspace state] -> bizx:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Assurance Workspace [.dim Audit reports & attestations]
+    @cap net allow=all HTTPS Commerce Endpoints [.dim Stripe & WebFact APIs]
+
+  @billing model=metered Credit Metered [.dim Prepaid one-way credits redeemed in VaultX]
+    @meter unit=credit cost=500 Static Audit Run [.dim One-way consume] -> extbit:modal.open(view="audit")
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=bizx size=1173295 sha256=66a40d4d31a6c9359658cdf7288b217a6f6ca69b18dadf8c82629d3df185b6ac url=/releases/bizx/0.1.12/bizx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=ec64aafc42b5167a47e46f6755d991294c958c274b90cdd818a2e5df0ea2318b3cbd38deab57fe35832b94d5db57b7003065dfbfc24351f96c53e809f4d57207
+      @seal key=rel-2026-bak scheme=bip340 sig=97b6f1b607087b85452f9be29be5063e3305f3446f1e5856df85c6bea3ae05e6e23d0fc064b3480d0aa1e3b6fab666898e28249c3e69a1a89c4be5f94e67f7bd
+    @target triple=darwin-x86_64 entry=bizx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/bizx/0.1.12/bizx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+    @target triple=linux-arm64 entry=bizx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/bizx/0.1.12/bizx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+    @target triple=linux-x86_64 entry=bizx size=0 sha256=0000000000000000000000000000000000000000000000000000000000000000 url=/releases/bizx/0.1.12/bizx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+@seals role=release digest=sha256 payload=f16c6af61430c19143164f53ef1e25e874f971d8a634c4b8164fdf5e5af606a9
+  @seal key=rel-2026-main scheme=ed25519 sig=d516b7386aa218df72ce53ca22beeb4f3ecbac9af3b6394fd88b24c5a4b8e4cacac263e381892a48765409289ed75f009ed3fc8037b649f9396cd8bf8e38650a
+  @seal key=rel-2026-bak scheme=bip340 sig=a962bc8756ec2a3cdf25262a3f81e5f049f09e2fecff92c5b26513756c051726a609e31c0d7a2602920cf6aa71d1aef5f2677ce8c74a44fcad491fab18bde3bc
