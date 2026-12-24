@@ -1,0 +1,46 @@
+@protoui:v1
+
+# File pub/apps/settings.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:settings
+# ==============================================================================
+# @input template_sha256=acb1872d6b2cfeae243a1f7512373023fe33c140bde3cde4475b1f520f3180fa
+# @input triple=darwin-arm64 raw_sha256=a6d84a415fe630706af123d3785a924dea53c93e887bf0e653d4faa2cc2a3438
+# @input triple=darwin-x86_64 raw_sha256=3e828a2cf06dff828e9cc86bb3487269b5d261e6071263baafef6668b2b7ebbd
+# @input triple=linux-arm64 raw_sha256=4482c5235bb4722356b978e8c5aed73f4d541bc642bcf41afa2dd50f3aacc94a
+# @input triple=linux-x86_64 raw_sha256=aaeb475125af357d1a976973c74c16fe2f6aab862e36b914f1b23008506db47b
+@package id=extbit:settings version=0.1.9 kind=native tier=core :settings Settings Daemon [.bold SQLite configuration & schema store]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Clustered SQLite configuration store and live PUI settings schema broker [.dim.italic Bootstrap #2]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+
+  @runtime mode=daemon isolation=sandbox autostart=true hotreload=true bin=:host.dir.bin
+    @ipc namespace=extbit:settings protocol=pui-ipc:v1
+    @route view=settings target=main shortcut=Cmd+9 Settings [.dim Navigation entry] -> extbit:nav.route(target="main" view="settings")
+    @cmd name=reset Reset All Settings [.dim Clear persisted SQLite overrides] -> settings:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Settings DB [.dim SQLite settings.db store]
+    @cap net allow=none Network Disabled [.bold.warn Local config store]
+
+  @billing model=free Zero Credits [.dim Core host daemon]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=settings size=132354 sha256=fc68c17ff6401bc131121175268a1f37586795315b17bc978073fe11a8cef495 url=/releases/settings/0.1.9/settings-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=90d964cffd2bcceb4abb9cbc6e1f9f8f356b5fda081893db96122cf06af3f0c3d16008bdea4f1e2f0658392fb00f43b4385cc5506bb0fcae1e7c0ec99a8a430b
+      @seal key=rel-2026-bak scheme=bip340 sig=f5dbc883082da38419c73def3a9cf43fdd6858d319ab4950242b4f805e186796068a2c6389ee852a140d2183ae5cdc662894c9364b544713a7cc6b6cf1007371
+    @target triple=darwin-x86_64 entry=settings size=148572 sha256=744da36d77a656daf76e4ddeda6bbfd20c6a97d6b5da9ba933bacc6e7fc05f89 url=/releases/settings/0.1.9/settings-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=cb721765238c6d388be0b1a8069b5597b4fa4d2111c7b252feca688fc2d1e0f0066a11e6c7cd47e53a8058b25f8c581bf1470d4e683fc73d5b724f78509bbf06
+      @seal key=rel-2026-bak scheme=bip340 sig=38e9b499a15ef9504a137c5c3a30e19f407864af49bef706b6c59f4683d3e87ee95133aead4666db7a973d8ed7ffcdb543c3767025f53974cf0ae5e087fa185b
+    @target triple=linux-arm64 entry=settings size=1816225 sha256=bb8e830b8912668326323300dfcfe91fc797710f03ab8f751090ffefdba2d30f url=/releases/settings/0.1.9/settings-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=7ac81f38a44045a92ecc41eb22236882d469f92254d32e430af15dab5f5239819c2d776c50c07738e8ee9571c4e7a095c7d8112dd67c636f8e1cc55e8be8a105
+      @seal key=rel-2026-bak scheme=bip340 sig=93616166d7d41a01a8f6abfa694b14a5d0a436f50561be2941d92181b21bbe0b4be67df625cc5934e40ac9d9a33ea6fbe6c69ba7b6270f08f626d64c19bcf3f9
+    @target triple=linux-x86_64 entry=settings size=1839779 sha256=cf457b1e4667407d5ba522b2664f428fc97ff1b6452a80e5bdef6824dcea39fe url=/releases/settings/0.1.9/settings-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=47c02b6d650e3d16866bbaa62905d4dc51d22c11e85feedcf5c0485dc3684d08f47665aa2ef51278d48d518fe55e36394f161f7399d160aa3b2dbf2974080f09
+      @seal key=rel-2026-bak scheme=bip340 sig=3c55b8f5407c8359f53fdc4dbfce552eb3a3f9e5fe7abaaa4f77c86433293dc8b64467fa5f447450510693e9f63985576aabf3ad4c7ddf64dc97f441c29d4852
+@seals role=release digest=sha256 payload=d41f0bc9cdae22c35fe08b72802fe7d412dc80d87e6180eb92ef6c8791c0035e
+  @seal key=rel-2026-main scheme=ed25519 sig=c994417ea051f52336cc8c23b92986dd1bb8a313f67889a0262c8fe983236cf55a199494cd80b3c4adafbb04f23d8ecdf3e8811fe02ffee2d633f902e85a6505
+  @seal key=rel-2026-bak scheme=bip340 sig=44438b17d0765af35bf53e6bf435523d47d92c20b5c5a1fd40d3025e4894650af8295f6f7d31df50f46320f6c461044f694ba680fb23a969724982d487be2005

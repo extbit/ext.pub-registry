@@ -1,0 +1,47 @@
+@protoui:v1
+
+# File pub/apps/netx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:netx
+# ==============================================================================
+# @input template_sha256=f701f0a1f14ac6ca0bc4b8e048c1207140f7e8f39e993390f470a820cc8078a4
+# @input triple=darwin-arm64 raw_sha256=38a24edf95e63d80efc28cefc718230cb26925489e5c88c01fe34667f676d476
+# @input triple=darwin-x86_64 raw_sha256=1f9e7591eed07fbcb2732344adad5aa09850dddcc92a7b9198bc188aba354974
+# @input triple=linux-arm64 raw_sha256=39e73765c96411e2616e995b5a3aef6b7aa572ed445d8dc893ab0b7015384ccf
+# @input triple=linux-x86_64 raw_sha256=d3bcb992e2782c8b4f795093f2eedc8b16dbb1c2bdf51ffd285d3086dba965db
+@package id=extbit:netx version=0.1.10 kind=native tier=certified :netx P2P Telemetry [.bold libp2p Yamux/Noise mesh node]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary libp2p peer discovery, RTT ping/pong profiler, swarm PSK isolation, and mesh stream transport daemon [.dim.italic Multi-transport]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:netx protocol=pui-ipc:v1
+    @route view=netx target=main shortcut=Cmd+4 NetX Mesh [.dim Navigation entry] -> extbit:nav.route(target="main" view="netx")
+    @cmd name=peers Toggle Floating Peer Table [.dim Show live peer & bandwidth overlay] -> extbit:pui.toggle(scope="netx" mode="float")
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Peer Store [.dim Swarm key & peer identity store]
+    @cap net allow=all P2P Mesh Transport [.dim TCP / QUIC / Noise sockets]
+
+  @billing model=free Zero Credits [.dim Mesh transport]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=netx size=4021301 sha256=8ddb68eaa54d22d0a73d68af8d00a41881cf7e00b4f4910795d57ab7543db70a url=/releases/netx/0.1.10/netx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=9f4eb2586e645fbcde1beb7db43d6dc68ca45e1aa8d491577578f77506809a21c07243f3bac1661adc620c29990c39cedd21dcc57f0bb940b613010b5660ed02
+      @seal key=rel-2026-bak scheme=bip340 sig=6b1cd9aed54f71b99c25c5b73965d07d6c88ce4aa9b4824a4ca00cd93a1a55c735811b9b65085ee78623104d2b56e5802aed8da956ddc516f269ffbf05f2ee67
+    @target triple=darwin-x86_64 entry=netx size=4311668 sha256=453bbf52ed38b39ae8390b41b4bc6503192b92cfd31d87ac15400d54436a569e url=/releases/netx/0.1.10/netx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=78df43f13422e073786eaa6e6b4239090a0bd594f7947f7f41dd144724c44fdb945c40ef5a1ab80e9d43433b237bb218aa78f1ef8392c6b0a1f17cd9c4242802
+      @seal key=rel-2026-bak scheme=bip340 sig=a62b5c83cef5a16c751f7c36ee11b784a614810f6069e093110ac9f21222f307af85487b9806e3c9a3f935783b5c8945b4624dbcebd7b6f31e2fc13dee67e0e4
+    @target triple=linux-arm64 entry=netx size=5220217 sha256=4b2a1c0245dee27ed2dd1760c578feae0bda14b4b5222d3f04b29b12ac7ff57a url=/releases/netx/0.1.10/netx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=2eb9e3b23218e336a42fa3ed917b627585c4292f0c1babfe6acdbf1ed9f5d1ea2abaf62a11188b45b9804d36cc0879176f146dcef7e8051f16d01fb41311410d
+      @seal key=rel-2026-bak scheme=bip340 sig=fdc59b65cfaa5ac6f2bd13c255aad1496bad4ed85eeb9ee8116a817512f0eb312ee147ef468be32839261d0b4d0329174bd658123d38e96ecf727c94dae34fd4
+    @target triple=linux-x86_64 entry=netx size=5197405 sha256=da5c7267a4b0fd67964244437620c6180df94db6f631e213ac4d6637bb4d4d7d url=/releases/netx/0.1.10/netx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=a9595f71acc57c10115f2ed7c8d42203e999ae52043113563b8d7e3b739d34dd934c2aa792f808545d883daa95a87d7a456ae3662b8615d6a7ff44528d76be01
+      @seal key=rel-2026-bak scheme=bip340 sig=62890c7cbf945ce40b268e374ed1a3a677b0f39d6cb5b513484ca31c1b3b305860b3a0752c08d1acac3a12cd076e69aea90263c2853f1c78a9a6a70f739ee581
+@seals role=release digest=sha256 payload=b65ae4f66fe2a6b20a9727c423538d66bb83614c33cbce6d12fdac7ef4e2b1ec
+  @seal key=rel-2026-main scheme=ed25519 sig=b796e22e761251a0b003f67a4413c5a15bf839e5626532ca7a1169a475fc825ab31f7f7fecf20072eafd9f6f8f4b6293e56a8d479355b97c8d394851ecc72004
+  @seal key=rel-2026-bak scheme=bip340 sig=5a5beced2fd847187b595fc1ee404b75d7bb59912ed3d033fe8a92e9c0b65beaca4f605531d657a693672b7cba2f904a10b462560db673f24b5271a57891c427

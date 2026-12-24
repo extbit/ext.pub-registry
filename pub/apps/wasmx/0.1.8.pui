@@ -1,0 +1,47 @@
+@protoui:v1
+
+# File pub/apps/wasmx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:wasmx
+# ==============================================================================
+# @input template_sha256=3ba1e9fa2678e5a4fe88b6ebb72241398db6126608a6e0949375d0c9ffbf0346
+# @input triple=darwin-arm64 raw_sha256=dbc9609bf55afe9966c45e9ea1e561df5cb5f4a0dd59f67e7a085452263c83b0
+# @input triple=darwin-x86_64 raw_sha256=f680739ff257e237ae4159d784a13501b93c176a0c83dc50b077d913bc077d2f
+# @input triple=linux-arm64 raw_sha256=3f156eb3d4fb2c32b3f3687362d0ad399b4573fbf8a4ce348d6f5ef14f74add6
+# @input triple=linux-x86_64 raw_sha256=4b35175b7a7408fcd45b101355e5f0eee1a2249c5d535a6bc5483fed204c1804
+@package id=extbit:wasmx version=0.1.8 kind=native tier=certified :terminal WASM Executor [.bold Sandboxed WebAssembly & WASI host]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Capability-confined WebAssembly module executor and WASI syscall inspector for community extensions [.dim.italic WASI Preview]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:wasmx protocol=pui-ipc:v1
+    @route view=wasmx target=main WASMx Executor [.dim Navigation entry] -> extbit:nav.route(target="main" view="wasmx")
+    @cmd name=reset Reset WASMx Runtime [.dim Restore WASI executor state] -> wasmx:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=ro Module Store [.dim Read-only WASM module cache]
+    @cap net allow=none Network Disabled [.bold.warn Air-gapped WASI sandbox]
+
+  @billing model=free Zero Credits [.dim Local WASI runtime]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=wasmx size=98055 sha256=a10054cb118085d8e126d322793b47a19324a667ddbf092c79939d8c60af910f url=/releases/wasmx/0.1.8/wasmx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=82347b7441380b018862c8028750b7daad4f70ca66027f1ce3203225f411a6e28199792dd5628df094b2031394f0d17c27a7cfedc5f1d7936f0c94ceea21210d
+      @seal key=rel-2026-bak scheme=bip340 sig=6ad4a78b94c035a01727f79f1fdb914147450cf2ad7ffab203830656a70c90592d877bcfa2f0921105dfdbe7f21bf8b5089d718eee03266e42f4d54d8f7c4d36
+    @target triple=darwin-x86_64 entry=wasmx size=108419 sha256=37566cc06638cadcef4b794791ed64d145cfa3b3d21ae26e5e7d2cb42b2c3d43 url=/releases/wasmx/0.1.8/wasmx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=ae463136173f5bebc13e2b9cc83c7ae924e6ffea3482ec6d9c4816d5af426148cd62b540cbbd3f46c1a87f5a48cf4333cd9dc976c6ef25ddddb263b5abc89707
+      @seal key=rel-2026-bak scheme=bip340 sig=70c846f16c536aca67fd59d824be2ec132c48dc7f8ca3db6c6fa8e223f0748dd7e77d206437254d7d0b54a3c031c8e4b5ff2c16b2398ca44d405cc832142c053
+    @target triple=linux-arm64 entry=wasmx size=813883 sha256=fdb56b6d6ca0fb3a0a82e6f7ff620ddb8bdcd6bda1a9bc709e8399b2947dd322 url=/releases/wasmx/0.1.8/wasmx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=ce97112b54d7f5c0c6cddd2932f96fe7bcd8c8245e6b4639d1ee4c577addaaa7811196d5755b20082fdf24e6c44de0a9b2357c37130c09d76235087c6b2a6e09
+      @seal key=rel-2026-bak scheme=bip340 sig=13b9ebfecf4beb83370a8eb42f47600361c53d59b45099c1c18456b3aa92f5d920a4a63eadb675bd61647ca32275fbf2f37cc137707ab9f81e70eb8f3cb06caa
+    @target triple=linux-x86_64 entry=wasmx size=801099 sha256=88b723db8c7fc0445070fb8ec3a40266006201874e19499a8a9ac49fc9dddfae url=/releases/wasmx/0.1.8/wasmx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=ce8f95df47ae8f9b9edb3d9387bd2319e98abac9e7bd429f13763f148fdbe807bb6bfde5b1b33d71edb01564750c34d1b954e368b77dd7eb58745aa4dabb4f0a
+      @seal key=rel-2026-bak scheme=bip340 sig=570ff4c18aaec293df8e8eeaa26ca893f9d2c963918dcfbb88224d82ff6ac2e36ee865f52d2d5577c4a95541a30118e36c7a7151a910792d3033460780a4da98
+@seals role=release digest=sha256 payload=bf61e61868d39e4be45c9a2dfb12f7514876fa18e03b486f95cfb1a8aaf02ef3
+  @seal key=rel-2026-main scheme=ed25519 sig=9ef6f7c8558622c4bea4e60bae08a94133363fac162516239e4b0248d97df787474bf0462ff0c51124431d08c9a2da3e8b1781cc22490d04f7ec97cf65000b0a
+  @seal key=rel-2026-bak scheme=bip340 sig=c54768d9d1e5f1fcdc29fb3b537eb4365995e139e906572f4df82935d7f10e6cdff5a684245c5d723620230bd4a4cecdc83d0dcf4887ad0250716f2945817632

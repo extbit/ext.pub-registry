@@ -3,6 +3,7 @@
 # Usage:
 #   curl -fsSL https://ext.pub/install | sh
 #   curl -fsSL https://ext.pub/install | sh -s -- --tag pre-alpha --channel alpha
+#   curl -fsSL https://ext.pub/install | sh -s -- --headless --systemd --enable-service
 set -eu
 
 main() {
@@ -13,6 +14,22 @@ main() {
   REQ_ARCH=""
   BIN_DIR="${EXTBIT_BIN_DIR:-}"
   REQUIRE_SIGNED="${EXTBIT_REQUIRE_SIGNED_PKG:-0}"
+  HEADLESS_OPT="${EXTBIT_HEADLESS:-auto}"
+  DEFAULT_HEADLESS_DAEMONS="netx vaultx logx settings"
+  DAEMONS_RAW="${EXTBIT_DAEMONS:-}"
+  DAEMONS_EXPLICIT=0
+  if [ -n "$DAEMONS_RAW" ]; then
+    DAEMONS_EXPLICIT=1
+  fi
+  NO_DAEMONS=0
+  SYSTEMD_SCOPE="${EXTBIT_SYSTEMD:-}"
+  ENABLE_SERVICE="${EXTBIT_ENABLE_SERVICE:-0}"
+  SERVICE_USER="${EXTBIT_SERVICE_USER:-extbit}"
+  NETX_ARGS="${EXTBIT_NETX_ARGS:-}"
+  NETX_ARGS_SET=0
+  if [ -n "${EXTBIT_NETX_ARGS+x}" ]; then
+    NETX_ARGS_SET=1
+  fi
   DRY_RUN=0
 
   while [ "$#" -gt 0 ]; do
@@ -22,15 +39,27 @@ main() {
         REL_TAG="$2"
         shift 2
         ;;
+      --tag=*|--version=*)
+        REL_TAG="${1#*=}"
+        shift
+        ;;
       --channel)
         [ "$#" -ge 2 ] || err "Missing value for $1"
         CHANNEL="$2"
         shift 2
         ;;
+      --channel=*)
+        CHANNEL="${1#*=}"
+        shift
+        ;;
       --arch)
         [ "$#" -ge 2 ] || err "Missing value for $1"
         REQ_ARCH="$2"
         shift 2
+        ;;
+      --arch=*)
+        REQ_ARCH="${1#*=}"
+        shift
         ;;
       --url)
         [ "$#" -ge 2 ] || err "Missing value for $1"
@@ -38,10 +67,94 @@ main() {
         FALLBACK_URL=""
         shift 2
         ;;
+      --url=*)
+        PUB_URL="${1#*=}"
+        PUB_URL="${PUB_URL%/}"
+        FALLBACK_URL=""
+        shift
+        ;;
       --bin-dir)
         [ "$#" -ge 2 ] || err "Missing value for $1"
         BIN_DIR="$2"
         shift 2
+        ;;
+      --bin-dir=*)
+        BIN_DIR="${1#*=}"
+        shift
+        ;;
+      --headless|--daemon|--server)
+        HEADLESS_OPT="headless"
+        shift
+        ;;
+      --desktop)
+        HEADLESS_OPT="desktop"
+        shift
+        ;;
+      --daemons|--apps)
+        [ "$#" -ge 2 ] || err "Missing value for $1"
+        DAEMONS_RAW="$2"
+        DAEMONS_EXPLICIT=1
+        shift 2
+        ;;
+      --daemons=*|--apps=*)
+        DAEMONS_RAW="${1#*=}"
+        DAEMONS_EXPLICIT=1
+        shift
+        ;;
+      --no-daemons)
+        NO_DAEMONS=1
+        shift
+        ;;
+      --systemd)
+        case "${2:-}" in
+          auto|user|system)
+            SYSTEMD_SCOPE="$2"
+            shift 2
+            ;;
+          *)
+            SYSTEMD_SCOPE="auto"
+            shift
+            ;;
+        esac
+        ;;
+      --systemd=*)
+        SYSTEMD_SCOPE="${1#*=}"
+        shift
+        ;;
+      --systemd-user)
+        SYSTEMD_SCOPE="user"
+        shift
+        ;;
+      --systemd-system)
+        SYSTEMD_SCOPE="system"
+        shift
+        ;;
+      --enable-service|--start-service)
+        ENABLE_SERVICE=1
+        if [ -z "$SYSTEMD_SCOPE" ]; then
+          SYSTEMD_SCOPE="auto"
+        fi
+        shift
+        ;;
+      --service-user)
+        [ "$#" -ge 2 ] || err "Missing value for $1"
+        SERVICE_USER="$2"
+        shift 2
+        ;;
+      --service-user=*)
+        SERVICE_USER="${1#*=}"
+        shift
+        ;;
+      --netx-args)
+        [ "$#" -ge 2 ] || err "Missing value for $1"
+        NETX_ARGS="$2"
+        NETX_ARGS_SET=1
+        shift 2
+        ;;
+      --netx-args=*)
+        NETX_ARGS="${1#*=}"
+        NETX_ARGS_SET=1
+        shift
         ;;
       --require-signed-pkg)
         REQUIRE_SIGNED=1
@@ -69,7 +182,30 @@ main() {
     esac
   fi
 
+  case "$ENABLE_SERVICE" in
+    0|false|FALSE|no|NO|"") ENABLE_SERVICE=0 ;;
+    1|true|TRUE|yes|YES)
+      ENABLE_SERVICE=1
+      if [ -z "$SYSTEMD_SCOPE" ]; then
+        SYSTEMD_SCOPE="auto"
+      fi
+      ;;
+    *) err "Invalid EXTBIT_ENABLE_SERVICE value '$ENABLE_SERVICE' (expected 0 or 1)" ;;
+  esac
+
+  case "$SYSTEMD_SCOPE" in
+    ""|0|false|FALSE|no|NO|off|OFF|none|NONE) SYSTEMD_SCOPE="" ;;
+    1|true|TRUE|yes|YES|auto|AUTO)            SYSTEMD_SCOPE="auto" ;;
+    user|USER)                                SYSTEMD_SCOPE="user" ;;
+    system|SYSTEM)                            SYSTEMD_SCOPE="system" ;;
+    *) err "Unsupported --systemd scope '$SYSTEMD_SCOPE' (expected auto, user, or system)" ;;
+  esac
+
   OS="$(detect_os)"
+  if [ "$OS" != "linux" ] && [ -n "$SYSTEMD_SCOPE" ]; then
+    err "--systemd is only supported on Linux hosts (detected ${OS})"
+  fi
+
   if [ -n "$REQ_ARCH" ]; then
     case "$REQ_ARCH" in
       arm64|aarch64) ARCH="arm64" ;;
@@ -81,14 +217,54 @@ main() {
     ARCH="$(detect_arch "$OS")"
   fi
 
+  LINUX_MODE="desktop"
+  if [ "$OS" = "linux" ]; then
+    if [ "$ARCH" = "universal" ]; then
+      err "--arch universal is only supported on macOS"
+    fi
+    LINUX_MODE="$(resolve_linux_mode "$HEADLESS_OPT")"
+  fi
+
+  RESOLVED_DAEMONS=""
+  if [ "$NO_DAEMONS" = "1" ]; then
+    RESOLVED_DAEMONS=""
+    DAEMONS_EXPLICIT=0
+  elif [ "$DAEMONS_EXPLICIT" = "1" ]; then
+    RESOLVED_DAEMONS="$(normalize_daemon_list "$DAEMONS_RAW")"
+  elif [ "$OS" = "linux" ] && [ "$LINUX_MODE" = "headless" ]; then
+    RESOLVED_DAEMONS="$DEFAULT_HEADLESS_DAEMONS"
+  fi
+
+  if [ -n "$SYSTEMD_SCOPE" ] && [ "$NO_DAEMONS" = "0" ]; then
+    case " $RESOLVED_DAEMONS " in
+      *" netx "*) ;;
+      *) RESOLVED_DAEMONS="netx${RESOLVED_DAEMONS:+ $RESOLVED_DAEMONS}" ;;
+    esac
+  fi
+
   TRIPLE="${OS}-${ARCH}"
   WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/extbit-install.XXXXXX")"
   trap 'rm -rf "$WORK_DIR"' EXIT INT TERM
 
-  log "Detected platform: ${TRIPLE} (release=${REL_TAG})"
+  if [ "$OS" = "linux" ]; then
+    log "Detected platform: ${TRIPLE} (release=${REL_TAG}, mode=${LINUX_MODE})"
+  else
+    log "Detected platform: ${TRIPLE} (release=${REL_TAG})"
+  fi
 
   if [ "$OS" = "darwin" ]; then
     install_macos "$TRIPLE" "$REL_TAG" "$WORK_DIR"
+    if [ "$DAEMONS_EXPLICIT" = "1" ] && [ -n "$RESOLVED_DAEMONS" ]; then
+      _mac_daemon_arch="$ARCH"
+      if [ "$_mac_daemon_arch" = "universal" ]; then
+        _mac_daemon_arch="$(detect_arch "darwin")"
+      fi
+      _mac_bin_dir="${BIN_DIR:-${HOME:?HOME must be set}/.extbit/bin}"
+      if [ "$DRY_RUN" = "0" ]; then
+        mkdir -p "$_mac_bin_dir"
+      fi
+      install_daemons "darwin-${_mac_daemon_arch}" "$WORK_DIR" "" "$_mac_bin_dir"
+    fi
   else
     install_linux "$TRIPLE" "$REL_TAG" "$WORK_DIR"
   fi
@@ -112,7 +288,15 @@ Options:
   --channel <ch>           Pin initial channel: alpha | beta | stable
   --arch <arch>            Override CPU arch: arm64 | x86_64 | universal
   --url <base_url>         Override mirror URL (default: https://ext.pub)
-  --bin-dir <dir>          Linux install dir (default: ~/.extbit/bin)
+  --bin-dir <dir>          CLI/daemon install dir (default: ~/.extbit/bin, root: /usr/local/bin)
+  --headless, --daemon     Force Linux headless server mode (skip .desktop/icons, install daemons)
+  --desktop                Force Linux desktop mode even when DISPLAY/WAYLAND_DISPLAY are unset
+  --daemons <list>         Daemons to install (default headless: netx,vaultx,logx,settings; 'none' to skip)
+  --no-daemons             Install only 'extbit' without companion daemons
+  --systemd[=<scope>]      Install extbit-netx.service unit (auto | user | system)
+  --enable-service         Enable and start extbit-netx.service via systemctl (implies --systemd)
+  --service-user <user>    System user for --systemd=system (default: extbit)
+  --netx-args <args>       Default EXTBIT_NETX_ARGS written to netx.env for extbit-netx.service
   --require-signed-pkg     Require Apple Developer ID signature on macOS .pkg
   --dry-run                Download and verify SHA-256 without installing
   -h, --help               Show this help
@@ -132,6 +316,88 @@ sanitize_slug() {
   case "$1" in
     ""|*[!A-Za-z0-9._-]*) err "Invalid $2: '$1'" ;;
   esac
+}
+
+reject_control_chars() {
+  _rcc_val="$1"
+  _rcc_lbl="$2"
+  _rcc_nl='
+'
+  _rcc_cr="$(printf '\r')"
+  case "$_rcc_val" in
+    *"$_rcc_nl"*|*"$_rcc_cr"*) err "Invalid newline/control character in ${_rcc_lbl}" ;;
+  esac
+}
+
+sanitize_rel_url() {
+  _sru_p="${1#/}"
+  case "$_sru_p" in
+    ""|*..*|*[!A-Za-z0-9._/-]*) err "Invalid relative artifact path in manifest: '$1'" ;;
+  esac
+}
+
+resolve_linux_mode() {
+  case "$1" in
+    1|true|TRUE|yes|YES|headless|HEADLESS|daemon|DAEMON|server|SERVER)
+      echo "headless"
+      ;;
+    0|false|FALSE|no|NO|desktop|DESKTOP|gui|GUI)
+      echo "desktop"
+      ;;
+    ""|auto|AUTO)
+      if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
+        echo "headless"
+      else
+        echo "desktop"
+      fi
+      ;;
+    *)
+      err "Invalid EXTBIT_HEADLESS mode '$1' (expected auto, headless/1, or desktop/0)"
+      ;;
+  esac
+}
+
+normalize_daemon_list() {
+  _ndl_raw="$(printf '%s' "$1" | tr ',' ' ')"
+  _ndl_trimmed="$(printf '%s' "$_ndl_raw" | tr -d ' \t\r\n')"
+  case "$_ndl_trimmed" in
+    ""|none|NONE|off|OFF|false|FALSE|0)
+      echo ""
+      return 0
+      ;;
+  esac
+
+  _ndl_out=""
+  for _ndl_tok in $_ndl_raw; do
+    case "$_ndl_tok" in
+      core|CORE)
+        for _ndl_c in $DEFAULT_HEADLESS_DAEMONS; do
+          case " $_ndl_out " in
+            *" $_ndl_c "*) ;;
+            *) _ndl_out="${_ndl_out:+$_ndl_out }$_ndl_c" ;;
+          esac
+        done
+        ;;
+      extbit|extbit:extbit)
+        ;;
+      extbit:*)
+        _ndl_name="${_ndl_tok#extbit:}"
+        sanitize_slug "$_ndl_name" "daemon name"
+        case " $_ndl_out " in
+          *" $_ndl_name "*) ;;
+          *) _ndl_out="${_ndl_out:+$_ndl_out }$_ndl_name" ;;
+        esac
+        ;;
+      *)
+        sanitize_slug "$_ndl_tok" "daemon name"
+        case " $_ndl_out " in
+          *" $_ndl_tok "*) ;;
+          *) _ndl_out="${_ndl_out:+$_ndl_out }$_ndl_tok" ;;
+        esac
+        ;;
+    esac
+  done
+  echo "$_ndl_out"
 }
 
 detect_os() {
@@ -158,23 +424,60 @@ detect_arch() {
   esac
 }
 
-fetch_to_file() {
-  _rel_path="$1"
-  _dst="$2"
+fetch_direct_url() {
+  _fdu_url="$1"
+  _fdu_dst="$2"
+  case "$_fdu_url" in
+    file://*)
+      _fdu_src="${_fdu_url#file://}"
+      [ -f "$_fdu_src" ] || return 1
+      cp "$_fdu_src" "$_fdu_dst"
+      return 0
+      ;;
+  esac
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL --retry 3 --connect-timeout 10 -o "$_fdu_dst" "$_fdu_url" 2>/dev/null
+    return $?
+  elif command -v wget >/dev/null 2>&1; then
+    wget -q -O "$_fdu_dst" "$_fdu_url" 2>/dev/null
+    return $?
+  else
+    err "Neither curl nor wget is installed."
+  fi
+}
 
-  for _base in "$PUB_URL" "$FALLBACK_URL"; do
-    [ -n "$_base" ] || continue
-    _url="${_base%/}/${_rel_path#/}"
-    if command -v curl >/dev/null 2>&1; then
-      if curl -fsSL --retry 3 --connect-timeout 10 -o "$_dst" "$_url" 2>/dev/null; then
-        return 0
-      fi
-    elif command -v wget >/dev/null 2>&1; then
-      if wget -q -O "$_dst" "$_url" 2>/dev/null; then
-        return 0
-      fi
-    else
-      err "Neither curl nor wget is installed."
+fetch_to_file() {
+  _ftf_rel="$1"
+  _ftf_dst="$2"
+
+  case "$_ftf_rel" in
+    https://*)
+      case "$_ftf_rel" in
+        *[!A-Za-z0-9._:/-]*) err "Invalid artifact URL: '$_ftf_rel'" ;;
+      esac
+      fetch_direct_url "$_ftf_rel" "$_ftf_dst"
+      return $?
+      ;;
+    http://127.0.0.1*|http://localhost*|http://\[::1\]*)
+      case "$PUB_URL" in
+        http://127.0.0.1*|http://localhost*|http://\[::1\]*)
+          fetch_direct_url "$_ftf_rel" "$_ftf_dst"
+          return $?
+          ;;
+      esac
+      err "Refusing non-HTTPS artifact URL '$_ftf_rel'"
+      ;;
+    *://*)
+      err "Refusing unsupported URL scheme in '$_ftf_rel'"
+      ;;
+  esac
+
+  sanitize_rel_url "$_ftf_rel"
+  for _ftf_base in "$PUB_URL" "$FALLBACK_URL"; do
+    [ -n "$_ftf_base" ] || continue
+    _ftf_url="${_ftf_base%/}/${_ftf_rel#/}"
+    if fetch_direct_url "$_ftf_url" "$_ftf_dst"; then
+      return 0
     fi
   done
   return 1
@@ -197,6 +500,10 @@ is_valid_sha256_hex() {
     ""|*[!0-9a-f]*) return 1 ;;
   esac
   [ "${#1}" -eq 64 ]
+}
+
+is_zero_sha256() {
+  [ "$1" = "0000000000000000000000000000000000000000000000000000000000000000" ]
 }
 
 verify_file_sha256() {
@@ -274,6 +581,10 @@ install_linux() {
   _tag="$2"
   _work="$3"
 
+  if [ "$LINUX_MODE" = "headless" ]; then
+    log "Headless server mode active (skipping .desktop entry, desktop icons, and GUI hooks)"
+  fi
+
   _tar_name="ExtBit-${_tag}-${_triple}.tar.gz"
   _rel="installers/linux/${_tar_name}"
   _sha_dst="${_work}/${_tar_name}.sha256"
@@ -285,11 +596,6 @@ install_linux() {
   fetch_to_file "$_rel" "$_tar_dst" || err "Failed downloading ${_rel}"
 
   verify_file_sha256 "$_tar_dst" "$_sha_dst" "$_tar_name"
-
-  if [ "$DRY_RUN" = "1" ]; then
-    log "Dry run complete — verified ${_tar_name} without installing."
-    return 0
-  fi
 
   _extract="${_work}/extracted"
   mkdir -p "$_extract"
@@ -303,6 +609,15 @@ install_linux() {
   else
     err "Archive ${_tar_name} did not contain an 'extbit' executable"
   fi
+  verify_linux_elf "$_bin_src" "extbit"
+
+  if [ "$DRY_RUN" = "1" ]; then
+    if [ -n "$RESOLVED_DAEMONS" ]; then
+      install_daemons "$_triple" "$_work" "$_extract" ""
+    fi
+    log "Dry run complete — verified ${_tar_name} without installing."
+    return 0
+  fi
 
   _target_dir="$BIN_DIR"
   if [ -z "$_target_dir" ]; then
@@ -314,16 +629,512 @@ install_linux() {
   fi
 
   mkdir -p "$_target_dir"
-  _tmp_bin="${_target_dir}/extbit.install.$$"
-  cp "$_bin_src" "$_tmp_bin"
-  chmod 0755 "$_tmp_bin"
-  mv -f "$_tmp_bin" "${_target_dir}/extbit"
+  _abs_target_dir="$(cd "$_target_dir" && pwd)"
+  reject_control_chars "$_abs_target_dir" "bin-dir"
 
-  log "Installed ${_target_dir}/extbit"
+  install_binary_atomic "$_bin_src" "$_abs_target_dir" "extbit"
+  log "Installed ${_abs_target_dir}/extbit"
+
+  # Install any extra bundled CLI/maintainer tools in archive bin/ (e.g. pkgseal) in headless mode
+  if [ "$LINUX_MODE" = "headless" ] && [ -d "${_extract}/bin" ]; then
+    for _bundled in "${_extract}/bin"/*; do
+      [ -f "$_bundled" ] || continue
+      _bname="$(basename "$_bundled")"
+      [ "$_bname" = "extbit" ] && continue
+      case " $RESOLVED_DAEMONS " in
+        *" $_bname "*) continue ;;
+      esac
+      sanitize_slug "$_bname" "bundled binary"
+      verify_linux_elf "$_bundled" "$_bname"
+      install_binary_atomic "$_bundled" "$_abs_target_dir" "$_bname"
+      log "Installed ${_abs_target_dir}/${_bname} (bundled)"
+    done
+  fi
+
+  if [ -n "$RESOLVED_DAEMONS" ]; then
+    install_daemons "$_triple" "$_work" "$_extract" "$_abs_target_dir"
+  fi
+
+  if [ "$LINUX_MODE" = "desktop" ]; then
+    install_linux_desktop_assets "$_extract" "$_abs_target_dir"
+  fi
+
+  if [ -n "$SYSTEMD_SCOPE" ]; then
+    install_systemd_netx_service "$_abs_target_dir"
+  fi
+
   case ":${PATH:-}:" in
-    *":${_target_dir}:"*) ;;
-    *) log "Add '${_target_dir}' to your PATH: export PATH=\"${_target_dir}:\$PATH\"" ;;
+    *":${_abs_target_dir}:"*|*":${_target_dir}:"*) ;;
+    *) log "Add '${_abs_target_dir}' to your PATH: export PATH=\"${_abs_target_dir}:\$PATH\"" ;;
   esac
+}
+
+install_binary_atomic() {
+  _iba_src="$1"
+  _iba_dir="$2"
+  _iba_name="$3"
+  _iba_tmp="${_iba_dir}/.${_iba_name}.install.$$"
+  cp "$_iba_src" "$_iba_tmp"
+  chmod 0755 "$_iba_tmp"
+  mv -f "$_iba_tmp" "${_iba_dir}/${_iba_name}"
+}
+
+verify_linux_elf() {
+  _vle_file="$1"
+  _vle_label="$2"
+  if command -v od >/dev/null 2>&1; then
+    _vle_magic="$(od -A n -t x1 -N 4 "$_vle_file" 2>/dev/null | tr -d ' \t\r\n' | tr '[:upper:]' '[:lower:]')"
+    if [ -n "$_vle_magic" ] && [ "$_vle_magic" != "7f454c46" ]; then
+      err "Binary '${_vle_label}' is not a valid ELF executable (magic=${_vle_magic})"
+    fi
+  fi
+}
+
+install_linux_desktop_assets() {
+  _ilda_extract="$1"
+  _ilda_bin_dir="$2"
+
+  if [ "$(id -u)" -eq 0 ]; then
+    _ilda_share="/usr/local/share"
+  elif [ -n "${XDG_DATA_HOME:-}" ]; then
+    _ilda_share="$XDG_DATA_HOME"
+  elif [ -n "${HOME:-}" ]; then
+    _ilda_share="${HOME}/.local/share"
+  else
+    return 0
+  fi
+
+  if [ -f "${_ilda_extract}/share/applications/extbit.desktop" ]; then
+    if mkdir -p "${_ilda_share}/applications" 2>/dev/null; then
+      _ilda_dt_tmp="${_ilda_share}/applications/.extbit.desktop.$$"
+      _ilda_exec="${_ilda_bin_dir}/extbit"
+      case "$_ilda_exec" in
+        *" "*) _ilda_exec="\"${_ilda_exec}\"" ;;
+      esac
+      if awk -v exec_cmd="$_ilda_exec" '
+        /^Exec=/ { print "Exec=" exec_cmd; next }
+        { print }
+      ' "${_ilda_extract}/share/applications/extbit.desktop" > "$_ilda_dt_tmp" 2>/dev/null; then
+        chmod 0644 "$_ilda_dt_tmp" 2>/dev/null || true
+        mv -f "$_ilda_dt_tmp" "${_ilda_share}/applications/extbit.desktop" 2>/dev/null || rm -f "$_ilda_dt_tmp"
+      else
+        rm -f "$_ilda_dt_tmp"
+      fi
+    fi
+  fi
+
+  if [ -d "${_ilda_extract}/share/icons/hicolor" ]; then
+    if mkdir -p "${_ilda_share}/icons/hicolor" 2>/dev/null; then
+      cp -R "${_ilda_extract}/share/icons/hicolor/." "${_ilda_share}/icons/hicolor/" 2>/dev/null || true
+    fi
+  fi
+
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database -q "${_ilda_share}/applications" >/dev/null 2>&1 || true
+  fi
+  if command -v gtk-update-icon-cache >/dev/null 2>&1 && [ -f "${_ilda_share}/icons/hicolor/index.theme" ]; then
+    gtk-update-icon-cache -q -f -t "${_ilda_share}/icons/hicolor" >/dev/null 2>&1 || true
+  fi
+}
+
+fetch_registry_index() {
+  _fri_work="$1"
+  _fri_dst="${_fri_work}/registry-index.pui"
+  if [ -f "$_fri_dst" ]; then
+    echo "$_fri_dst"
+    return 0
+  fi
+
+  if [ -n "$CHANNEL" ]; then
+    if fetch_to_file "channels/${CHANNEL}/index.pui" "$_fri_dst"; then
+      echo "$_fri_dst"
+      return 0
+    fi
+    return 1
+  fi
+
+  if fetch_to_file "index.pui" "$_fri_dst"; then
+    echo "$_fri_dst"
+    return 0
+  fi
+  if fetch_to_file "channels/alpha/index.pui" "$_fri_dst"; then
+    echo "$_fri_dst"
+    return 0
+  fi
+  return 1
+}
+
+lookup_pkg_manifest() {
+  _lpm_idx="$1"
+  _lpm_want="$2"
+  awk -v want="$_lpm_want" '
+    $1 ~ /^#/ { next }
+    $1 == "@seals" { in_match = 0; next }
+    $1 == "@pkg" {
+      in_match = 0
+      pkg_id = ""
+      pkg_ver = ""
+      for (i = 2; i <= NF; ++i) {
+        t = $i
+        sub(/\r$/, "", t)
+        if (t ~ /^\[/ || t == "->") break
+        gsub(/"/, "", t)
+        if (index(t, "id=") == 1) pkg_id = substr(t, 4)
+        else if (index(t, "version=") == 1) pkg_ver = substr(t, 9)
+      }
+      short_id = pkg_id
+      sub(/^extbit:/, "", short_id)
+      if (pkg_id == want || short_id == want) in_match = 1
+      next
+    }
+    in_match && $1 == "@manifest" {
+      m_url = ""
+      m_sha = ""
+      for (i = 2; i <= NF; ++i) {
+        t = $i
+        sub(/\r$/, "", t)
+        if (t ~ /^\[/ || t == "->") break
+        gsub(/"/, "", t)
+        if (index(t, "url=") == 1) m_url = substr(t, 5)
+        else if (index(t, "sha256=") == 1) m_sha = tolower(substr(t, 8))
+      }
+      if (m_url != "" && m_sha != "") {
+        printf "%s|%s|%s\n", pkg_ver, m_url, m_sha
+        exit 0
+      }
+      in_match = 0
+    }
+  ' "$_lpm_idx"
+}
+
+lookup_manifest_target() {
+  _lmt_mf="$1"
+  _lmt_triple="$2"
+  awk -v want="$_lmt_triple" '
+    $1 ~ /^#/ { next }
+    $1 == "@seals" { exit 0 }
+    $1 == "@target" {
+      t_triple = ""; t_entry = ""; t_size = ""; t_sha = ""; t_url = ""
+      for (i = 2; i <= NF; ++i) {
+        t = $i
+        sub(/\r$/, "", t)
+        if (t ~ /^\[/ || t == "->") break
+        gsub(/"/, "", t)
+        if (index(t, "triple=") == 1) t_triple = substr(t, 8)
+        else if (index(t, "entry=") == 1) t_entry = substr(t, 7)
+        else if (index(t, "size=") == 1) t_size = substr(t, 6)
+        else if (index(t, "sha256=") == 1) t_sha = tolower(substr(t, 8))
+        else if (index(t, "url=") == 1) t_url = substr(t, 5)
+      }
+      if (t_triple == want) {
+        printf "%s|%s|%s|%s\n", t_entry, t_size, t_sha, t_url
+        exit 0
+      }
+    }
+  ' "$_lmt_mf"
+}
+
+install_daemons() {
+  _id_triple="$1"
+  _id_work="$2"
+  _id_extract="$3"
+  _id_target_dir="$4"
+  _id_idx=""
+
+  for _id_app in $RESOLVED_DAEMONS; do
+    _id_required="$DAEMONS_EXPLICIT"
+    if [ "$_id_app" = "netx" ] && [ -n "$SYSTEMD_SCOPE" ]; then
+      _id_required=1
+    fi
+
+    if [ -n "$_id_extract" ] && [ -f "${_id_extract}/bin/${_id_app}" ]; then
+      if [ "$OS" = "linux" ]; then
+        verify_linux_elf "${_id_extract}/bin/${_id_app}" "$_id_app"
+      fi
+      if [ "$DRY_RUN" = "1" ]; then
+        log "Verified bundled daemon: ${_id_app}"
+      else
+        install_binary_atomic "${_id_extract}/bin/${_id_app}" "$_id_target_dir" "$_id_app"
+        log "Installed ${_id_target_dir}/${_id_app} (bundled)"
+      fi
+      continue
+    fi
+
+    if [ -z "$_id_idx" ]; then
+      if ! _id_idx="$(fetch_registry_index "$_id_work")"; then
+        if [ "$_id_required" = "1" ]; then
+          err "Unable to fetch registry index from ${PUB_URL} to install '${_id_app}'"
+        fi
+        log "Registry index unavailable on ${PUB_URL}; skipping optional companion daemons"
+        return 0
+      fi
+    fi
+
+    _id_minfo="$(lookup_pkg_manifest "$_id_idx" "$_id_app")"
+    if [ -z "$_id_minfo" ]; then
+      if [ "$_id_required" = "1" ]; then
+        err "Package 'extbit:${_id_app}' not found in registry index"
+      fi
+      log "Skipping ${_id_app}: not listed in channel index"
+      continue
+    fi
+
+    IFS='|' read -r _id_ver _id_murl _id_msha <<EOF
+${_id_minfo}
+EOF
+    if ! is_valid_sha256_hex "$_id_msha" || is_zero_sha256 "$_id_msha"; then
+      err "Invalid manifest SHA-256 for extbit:${_id_app} in registry index"
+    fi
+
+    _id_mf_dst="${_id_work}/manifest-${_id_app}.pui"
+    fetch_to_file "$_id_murl" "$_id_mf_dst" || \
+      err "Failed downloading manifest ${_id_murl} for extbit:${_id_app}"
+
+    _id_got_msha="$(compute_sha256 "$_id_mf_dst")"
+    if [ "$_id_got_msha" != "$_id_msha" ]; then
+      err "Manifest SHA-256 mismatch for extbit:${_id_app} (expected ${_id_msha}, got ${_id_got_msha})"
+    fi
+
+    _id_tinfo="$(lookup_manifest_target "$_id_mf_dst" "$_id_triple")"
+    if [ -z "$_id_tinfo" ]; then
+      if [ "$_id_required" = "1" ]; then
+        err "No ${_id_triple} target entry in manifest ${_id_murl}"
+      fi
+      log "Skipping ${_id_app} (v${_id_ver}): no ${_id_triple} target entry"
+      continue
+    fi
+
+    IFS='|' read -r _id_entry _id_size _id_sha _id_url <<EOF
+${_id_tinfo}
+EOF
+    if [ -z "$_id_size" ] || [ "$_id_size" = "0" ] || is_zero_sha256 "$_id_sha"; then
+      if [ "$_id_required" = "1" ]; then
+        err "No published ${_id_triple} binary for extbit:${_id_app} (v${_id_ver})"
+      fi
+      log "Skipping ${_id_app} (v${_id_ver}): ${_id_triple} artifact not yet published"
+      continue
+    fi
+
+    [ -n "$_id_entry" ] || _id_entry="$_id_app"
+    sanitize_slug "$_id_entry" "daemon entry"
+    case "$_id_size" in
+      *[!0-9]*) err "Invalid artifact size '${_id_size}' for extbit:${_id_app}" ;;
+    esac
+    is_valid_sha256_hex "$_id_sha" || err "Invalid artifact SHA-256 for extbit:${_id_app}"
+
+    _id_art="${_id_work}/artifact-${_id_app}"
+    log "Downloading ${_id_entry} v${_id_ver} (${_id_triple})..."
+    fetch_to_file "$_id_url" "$_id_art" || \
+      err "Failed downloading ${_id_url} for extbit:${_id_app}"
+
+    _id_got_sz="$(wc -c < "$_id_art" | tr -d '[:space:]')"
+    if [ "$_id_got_sz" != "$_id_size" ]; then
+      err "Size mismatch for ${_id_entry} (expected ${_id_size}, got ${_id_got_sz})"
+    fi
+
+    _id_got_sha="$(compute_sha256 "$_id_art")"
+    if [ "$_id_got_sha" != "$_id_sha" ]; then
+      err "SHA-256 mismatch for ${_id_entry} (expected ${_id_sha}, got ${_id_got_sha})"
+    fi
+    log "Verified SHA-256 (${_id_entry} v${_id_ver}): ${_id_got_sha}"
+
+    _id_raw="${_id_work}/bin-${_id_entry}"
+    case "$_id_url" in
+      *.tar.gz|*.tgz)
+        err "Unexpected tarball artifact for daemon extbit:${_id_app}: ${_id_url}"
+        ;;
+      *.gz)
+        if command -v gzip >/dev/null 2>&1; then
+          gzip -dc "$_id_art" > "$_id_raw" || err "Failed decompressing ${_id_url}"
+        elif command -v gunzip >/dev/null 2>&1; then
+          gunzip -c "$_id_art" > "$_id_raw" || err "Failed decompressing ${_id_url}"
+        else
+          err "gzip or gunzip is required to decompress ${_id_url}"
+        fi
+        ;;
+      *)
+        cp "$_id_art" "$_id_raw"
+        ;;
+    esac
+
+    if [ "$OS" = "linux" ]; then
+      verify_linux_elf "$_id_raw" "$_id_entry"
+    fi
+
+    if [ "$DRY_RUN" = "0" ]; then
+      install_binary_atomic "$_id_raw" "$_id_target_dir" "$_id_entry"
+      log "Installed ${_id_target_dir}/${_id_entry} (v${_id_ver})"
+    fi
+  done
+}
+
+install_systemd_netx_service() {
+  _sys_bin_dir="$1"
+  _sys_netx="${_sys_bin_dir}/netx"
+  [ -x "$_sys_netx" ] || \
+    err "Cannot configure extbit-netx.service: '${_sys_netx}' is missing (publish or bundle linux-${ARCH} netx first)"
+
+  reject_control_chars "$NETX_ARGS" "netx-args"
+
+  _sys_scope="$SYSTEMD_SCOPE"
+  if [ "$_sys_scope" = "auto" ]; then
+    if [ "$(id -u)" -eq 0 ]; then
+      _sys_scope="system"
+    else
+      _sys_scope="user"
+    fi
+  fi
+
+  if [ "$_sys_scope" = "system" ]; then
+    [ "$(id -u)" -eq 0 ] || \
+      err "--systemd=system requires root privileges (re-run with sudo or use --systemd=user)"
+
+    _sys_user="${SERVICE_USER:-extbit}"
+    sanitize_slug "$_sys_user" "service user"
+
+    if ! id "$_sys_user" >/dev/null 2>&1; then
+      if [ "$_sys_user" = "extbit" ]; then
+        _nologin="/usr/sbin/nologin"
+        [ -x "$_nologin" ] || _nologin="/sbin/nologin"
+        [ -x "$_nologin" ] || _nologin="/bin/false"
+        if command -v useradd >/dev/null 2>&1; then
+          useradd --system --home-dir /var/lib/extbit --create-home --shell "$_nologin" extbit 2>/dev/null || true
+        elif command -v adduser >/dev/null 2>&1; then
+          adduser -S -D -H -h /var/lib/extbit -s "$_nologin" extbit 2>/dev/null || true
+        fi
+      fi
+      if ! id "$_sys_user" >/dev/null 2>&1; then
+        if [ "$_sys_user" = "extbit" ]; then
+          log "Could not create 'extbit' system user; falling back to 'root' for extbit-netx.service"
+          _sys_user="root"
+        else
+          err "System user '${_sys_user}' does not exist"
+        fi
+      fi
+    fi
+    _sys_group="$(id -gn "$_sys_user" 2>/dev/null || echo "$_sys_user")"
+
+    mkdir -p /var/lib/extbit /etc/default /etc/systemd/system
+    chmod 0700 /var/lib/extbit
+    chown "${_sys_user}:${_sys_group}" /var/lib/extbit 2>/dev/null || true
+
+    _sys_env="/etc/default/extbit-netx"
+    if [ ! -f "$_sys_env" ] || [ "$NETX_ARGS_SET" = "1" ]; then
+      _env_tmp="${_sys_env}.$$"
+      printf '# ExtBit NetX daemon options\nEXTBIT_NETX_ARGS="%s"\n' "$NETX_ARGS" > "$_env_tmp"
+      chmod 0600 "$_env_tmp"
+      mv -f "$_env_tmp" "$_sys_env"
+    fi
+
+    _unit_path="/etc/systemd/system/extbit-netx.service"
+    _unit_tmp="${_unit_path}.$$"
+    cat > "$_unit_tmp" <<EOF
+[Unit]
+Description=ExtBit NetX P2P Mesh Daemon
+Documentation=https://ext.pub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=${_sys_user}
+Group=${_sys_group}
+StateDirectory=extbit
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/extbit
+Environment="HOME=/var/lib/extbit"
+Environment="EXTBIT_HOME=/var/lib/extbit"
+Environment="PATH=${_sys_bin_dir}:/usr/local/bin:/usr/bin:/bin"
+Environment="EXTBIT_NETX_ARGS="
+EnvironmentFile=-/etc/default/extbit-netx
+ExecStart=${_sys_netx} \$EXTBIT_NETX_ARGS
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/extbit
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    chmod 0644 "$_unit_tmp"
+    mv -f "$_unit_tmp" "$_unit_path"
+    log "Installed systemd system unit: ${_unit_path} (user=${_sys_user})"
+
+    if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+      systemctl daemon-reload >/dev/null 2>&1 || true
+      if [ "$ENABLE_SERVICE" = "1" ]; then
+        systemctl enable --now extbit-netx.service
+        log "Enabled and started extbit-netx.service"
+      else
+        log "Start service with: sudo systemctl enable --now extbit-netx.service"
+      fi
+    elif [ "$ENABLE_SERVICE" = "1" ]; then
+      log "systemd is not active as PID 1; unit written to ${_unit_path} (enable on boot host with systemctl)"
+    fi
+  else
+    _user_cfg="${XDG_CONFIG_HOME:-${HOME:?HOME must be set}/.config}/systemd/user"
+    mkdir -p "$_user_cfg" "${HOME}/.extbit"
+    chmod 0700 "${HOME}/.extbit" 2>/dev/null || true
+
+    _user_env="${HOME}/.extbit/netx.env"
+    if [ ! -f "$_user_env" ] || [ "$NETX_ARGS_SET" = "1" ]; then
+      _env_tmp="${_user_env}.$$"
+      printf '# ExtBit NetX user daemon options\nEXTBIT_NETX_ARGS="%s"\n' "$NETX_ARGS" > "$_env_tmp"
+      chmod 0600 "$_env_tmp"
+      mv -f "$_env_tmp" "$_user_env"
+    fi
+
+    _unit_path="${_user_cfg}/extbit-netx.service"
+    _unit_tmp="${_unit_path}.$$"
+    cat > "$_unit_tmp" <<EOF
+[Unit]
+Description=ExtBit NetX P2P Mesh Daemon
+Documentation=https://ext.pub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.extbit
+Environment="EXTBIT_HOME=%h/.extbit"
+Environment="PATH=${_sys_bin_dir}:/usr/local/bin:/usr/bin:/bin"
+Environment="EXTBIT_NETX_ARGS="
+EnvironmentFile=-%h/.extbit/netx.env
+ExecStartPre=/bin/mkdir -p %h/.extbit
+ExecStart=${_sys_netx} \$EXTBIT_NETX_ARGS
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
+EOF
+    chmod 0644 "$_unit_tmp"
+    mv -f "$_unit_tmp" "$_unit_path"
+    log "Installed systemd user unit: ${_unit_path}"
+
+    if command -v systemctl >/dev/null 2>&1; then
+      systemctl --user daemon-reload >/dev/null 2>&1 || true
+      if [ "$ENABLE_SERVICE" = "1" ]; then
+        if systemctl --user enable --now extbit-netx.service >/dev/null 2>&1; then
+          log "Enabled and started user service extbit-netx.service"
+        else
+          log "User systemd bus is inactive in this session; run after login: systemctl --user enable --now extbit-netx.service"
+        fi
+      else
+        log "Start service with: systemctl --user enable --now extbit-netx.service"
+      fi
+      _cur_user="$(id -un 2>/dev/null || echo "")"
+      if [ -n "$_cur_user" ] && [ ! -f "/var/lib/systemd/linger/${_cur_user}" ]; then
+        log "Tip: keep user daemons running after SSH logout with: sudo loginctl enable-linger ${_cur_user}"
+      fi
+    fi
+  fi
 }
 
 seed_user_channel() {

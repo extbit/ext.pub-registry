@@ -1,0 +1,50 @@
+@protoui:v1
+
+# File pub/apps/evmx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:evmx
+# ==============================================================================
+# @input template_sha256=38f8226b1ab573e277f2da61c4f01811c43d512a5b4e883c38ff3d5db664b7e3
+# @input triple=darwin-arm64 raw_sha256=87b18568d5b67b75d5fc1574e420c2f04b3a3be5c87dfbfe61440acc3a019c79
+# @input triple=darwin-x86_64 raw_sha256=ba98c8325a35459c2ec1f4021f7e19f48b1f6c17d51c72c8914b95d198c04c98
+# @input triple=linux-arm64 raw_sha256=26de978bf6d06b3290d7f9b6c37954e5e84583420570ae4489d5a45d65899973
+# @input triple=linux-x86_64 raw_sha256=3217fbcdbbee6c78d357e38c1c232e508afe94ffbebdac2244012b4ec74eb73d
+@package id=extbit:evmx version=0.1.8 kind=native tier=certified :inspect EVM Inspector [.bold Cancun EVM stepper, stack & memory profiler]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Deterministic evmone Cancun execution backend, opcode stepper, and 256-bit stack/memory debugger [.dim.italic EVMC Cancun]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:evmx protocol=pui-ipc:v1
+    @route view=evmx target=main shortcut=Cmd+7 EVMx Diagnostics [.dim Navigation entry] -> extbit:nav.route(target="main" view="evmx")
+    @cmd name=edit_bytecode Open Bytecode Editor [.dim Load & debug raw Cancun EVM hex] -> evmx:edit_bytecode
+    @cmd name=step_next Step Next Opcode [.dim Advance EVM trace by 1 instruction] -> evmx:step_next
+    @cmd name=resume Resume Execution [.dim Run active EVM call to completion] -> evmx:resume
+    @cmd name=reset Reset EVM State [.dim Clear stack, memory & 30M gas state] -> evmx:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw EVM Snapshots [.dim Local state & bytecode cache]
+    @cap net allow=none Network Disabled [.bold.warn Air-gapped execution VM]
+
+  @billing model=free Zero Credits [.dim Local EVM sandbox]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=evmx size=180877 sha256=87c0949030e6898d293008592a5c0f6e763b214bf147b6f7cdfa0cdd67e0e4bf url=/releases/evmx/0.1.8/evmx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=6e3d8f2b15e1be845b6423b2a29d31902d08d7f4b419afcff4986784020ee66a76b80babc42e5bed8488e1c4a9ab740757afd296fe3a20f9817e9572d3500e0d
+      @seal key=rel-2026-bak scheme=bip340 sig=b7ffd2ba6d1ac3c0116cdcf6c5fff7bc249e9e2f3b5076e08bb32cb4d0735d355f5000a8817e1d90d445a454558bc0092620e9c615be09cc4772522ad16ad6f6
+    @target triple=darwin-x86_64 entry=evmx size=210560 sha256=41c76507dfa74fb3cc5758d41be92601a1028a6af3491f9191231644054cb353 url=/releases/evmx/0.1.8/evmx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=191b8140d8b44e3201085d1f42eefef836ce582dccecc85d02f2cb1e36bf9c3ae68497c616798e0dba0ba4c1bd2c38d6b14f8d8428910bb313118b86055e890b
+      @seal key=rel-2026-bak scheme=bip340 sig=91ab622d39dd8a2e858713215efdd016f8ce0d0f2b412cffca1b0ccefbac2ec614806cf5ceb61eaf8037cfdc7c8131ba42766c0334c2a0169d4b0a7b5f58b076
+    @target triple=linux-arm64 entry=evmx size=937804 sha256=3e8203ec882ed325b3d45a29f488281ec5988aae8aabcf178b9dd1d47f990a63 url=/releases/evmx/0.1.8/evmx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=86c525e20688109d2cad261eb6f9ea989d45231529ff0f36b88777fa31d62c3969a464f82dc51c2ef24a98fb9fce120129c630b213a654b0209c0a592c61e700
+      @seal key=rel-2026-bak scheme=bip340 sig=5a4e74372968a27f1ed3d6d83f27587416685e44fbcd41168853e4c2ed1b331bd577f85560b9185799d957d76c5e96aa7d6ca8cb14812f7f172bb1952ab0021c
+    @target triple=linux-x86_64 entry=evmx size=932565 sha256=8e76a12aa656468234bfebc864bc69871e22281cfd6bd70edaf22abbecb89a41 url=/releases/evmx/0.1.8/evmx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=eb2f6767e61e9c4be5dc00f0709f68adf337d3be7654de0f021bc2e48446d5a1722561dbf09d380ff3230b033b080049b11cab4fc93b7caf7d238b5a671d1a07
+      @seal key=rel-2026-bak scheme=bip340 sig=5184a4c4dd50bdbd1a0e434188662b22b315aadb95484909b051d1b1dbf05d238308b983e5a250c5e7f24b3f72927e9e66cf42380f1060d74fe889b69a88476e
+@seals role=release digest=sha256 payload=cdcf16f945b28b88758f7f068bfe9d65a7861933fc7dff8e6c148362c07475a6
+  @seal key=rel-2026-main scheme=ed25519 sig=184629dd96de6a0215f60fc03df9dc249acf2d71491e06f04017f1ab90be6adb464c79531856ff47832de6c87023976800ed9e7bd7fe0d9de12fff1de45b500e
+  @seal key=rel-2026-bak scheme=bip340 sig=5162a4cda0a80d79506112f65c69fa6255791eb73c8d7489207903b33e6d6f556b22d4c15901310cfb5a361823a92e3ecb252284a5bef656b847c71dd3a08309
