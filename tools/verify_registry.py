@@ -801,7 +801,11 @@ def check_channel_indexes(
     return [PUB / rel for rel in sorted(active_rel_manifests)]
 
 
-def check_remote_artifacts(manifests: list[pathlib.Path], base_url: str) -> None:
+def check_remote_artifacts(
+    manifests: list[pathlib.Path],
+    base_url: str,
+    mode: str = "full",
+) -> None:
     verified_urls: dict[str, tuple[int, str]] = {}
     pending_downloads: list[tuple[str, int, str]] = []
 
@@ -852,20 +856,27 @@ def check_remote_artifacts(manifests: list[pathlib.Path], base_url: str) -> None
 
     def verify_one(item: tuple[str, int, str]) -> str | None:
         full_url, size, sha = item
-        print(f"[INFO] Verifying remote artifact: {full_url}", flush=True)
+        label = " (HEAD)" if mode == "head" else ""
+        print(f"[INFO] Verifying remote artifact{label}: {full_url}", flush=True)
         last_err = ""
         for attempt in range(3):
-            h = hashlib.sha256()
-            total = 0
             req = urllib.request.Request(
                 full_url,
+                method="HEAD" if mode == "head" else "GET",
                 headers={"User-Agent": "extpub-ci-verifier/0.1", "Accept-Encoding": "identity"},
             )
             try:
-                with urllib.request.urlopen(req, timeout=120) as resp:
+                with urllib.request.urlopen(req, timeout=30 if mode == "head" else 120) as resp:
                     if resp.status != 200:
                         last_err = f"{full_url} returned HTTP {resp.status}"
+                    elif mode == "head":
+                        cl = resp.headers.get("Content-Length")
+                        if cl is not None and cl.isdigit() and int(cl) != size:
+                            return f"{full_url} Content-Length mismatch: manifest={size}, remote={cl}"
+                        return None
                     else:
+                        h = hashlib.sha256()
+                        total = 0
                         while chunk := resp.read(1024 * 256):
                             h.update(chunk)
                             total += len(chunk)
@@ -881,7 +892,7 @@ def check_remote_artifacts(manifests: list[pathlib.Path], base_url: str) -> None
         return last_err
 
     if pending_downloads:
-        workers = min(6, len(pending_downloads))
+        workers = min(12 if mode == "head" else 6, len(pending_downloads))
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
             errors = [e for e in pool.map(verify_one, pending_downloads) if e]
         if errors:
@@ -920,6 +931,12 @@ def main() -> None:
         default="auto",
         help="Manifest scope for --check-remote (auto: 'added' with --base-ref, else 'active')",
     )
+    ap.add_argument(
+        "--remote-mode",
+        choices=("full", "head"),
+        default="full",
+        help="Remote verification method: 'full' (GET + SHA-256) or 'head' (HTTP 200 + Content-Length)",
+    )
     ap.add_argument("--origin-url", default="https://ext.pub", help="Primary artifact origin")
     args = ap.parse_args()
 
@@ -956,7 +973,7 @@ def main() -> None:
             targets = all_manifests
 
         if targets:
-            check_remote_artifacts(targets, args.origin_url)
+            check_remote_artifacts(targets, args.origin_url, mode=args.remote_mode)
         else:
             print(f"[INFO] Remote artifact check: 0 new manifests to verify (scope={scope}).")
 
