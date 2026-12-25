@@ -4,7 +4,7 @@
 # ==============================================================================
 # EXT.PUB REGISTRY INDEX — ALPHA CHANNEL (5-day freshness window)
 # ==============================================================================
-@registry id=ext.pub channel=alpha seq=34 trust_seq=1 updated=2026-12-25T05:26:03Z expires=2026-12-30T05:26:03Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
+@registry id=ext.pub channel=alpha seq=35 trust_seq=1 updated=2026-12-25T08:18:48Z expires=2026-12-30T08:18:48Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
   @mirror priority=1 url=https://ext.pub Primary Mirror [.bold CDN]
   @mirror priority=2 url=https://cdn.pub.extbit.com Fallback Mirror [.dim Failover]
 
@@ -17,8 +17,8 @@
   # -- Package Catalog (Pinned by Manifest SHA-256) --
   @catalog
     # Core Host Runtime
-    @pkg id=extbit kind=native tier=certified version=0.1.34 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
-      @manifest url=/extbit/0.1.34.pui sha256=191f55391c80c5f1c886100d8250593b4673f66d2f2552453e850d70d2480098
+    @pkg id=extbit kind=native tier=certified version=0.1.35 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
+      @manifest url=/extbit/0.1.35.pui sha256=76b407e927c704d731e0715a8ee37c62e290061f571b2b739d792d1ca7368514
 
     # Core Host Daemons
     @pkg id=extbit:logx kind=native tier=core version=0.1.14 :logx :pkg.logx.state Universal Logs [.dim Real-time log stream] -> extbit:pkg.install(id="extbit:logx")
@@ -33,8 +33,8 @@
       @manifest url=/apps/vaultx/0.1.9.pui sha256=22851afb9cc405d8b736bb77e868644499a489251ff9be5b0369dc0605f1f32f
     @pkg id=extbit:rpcx kind=native tier=certified version=0.1.10 :rpcx :pkg.rpcx.state Local RPC Gateway [.dim EVM & UTXO HTTPS proxy] -> extbit:pkg.install(id="extbit:rpcx")
       @manifest url=/apps/rpcx/0.1.10.pui sha256=41b0337cc4049b6b71289ab0ff3bc87915f279ee3368daf3cf63d8b53f7c82b3
-    @pkg id=extbit:netx kind=native tier=certified version=0.1.10 :netx :pkg.netx.state P2P Telemetry [.dim libp2p mesh & peer routing] -> extbit:pkg.install(id="extbit:netx")
-      @manifest url=/apps/netx/0.1.10.pui sha256=cf029d2478b184152e9b6aeb2eb25d64130a056c6994cbd0ebf5b3b8e4ebfc0a
+    @pkg id=extbit:netx kind=native tier=certified version=0.1.11 :netx :pkg.netx.state P2P Telemetry [.dim libp2p mesh & peer routing] -> extbit:pkg.install(id="extbit:netx")
+      @manifest url=/apps/netx/0.1.11.pui sha256=905b0184c2fe42f1c96b4aeec6c0885207b4aba7459877fcace23ada036c240c
     @pkg id=extbit:utxox kind=native tier=certified version=0.1.8 :utxox :pkg.utxox.state UTXO Inspector [.dim Script & Taproot debugger] -> extbit:pkg.install(id="extbit:utxox")
       @manifest url=/apps/utxox/0.1.8.pui sha256=41d9592b5589ab7e7d0afc10f1877e22b4eb0659107e54d4bfcb060ccf3969e3
     @pkg id=extbit:evmx kind=native tier=certified version=0.1.8 :inspect :pkg.evmx.state EVM Inspector [.dim Cancun trace & opcode view] -> extbit:pkg.install(id="extbit:evmx")
@@ -64,5 +64,5 @@
       @manifest url=/apps/demo/0.1.10.pui sha256=42ae9d02d4b21d1d2105f712e50619f7b042f1235ca6e9b7f407e8777ef39ede
     @pkg id=extbit:testx kind=native tier=community version=0.1.7 :check :pkg.testx.state TestX Harness [.dim IPC & EVMC conformance runner] -> extbit:pkg.install(id="extbit:testx")
       @manifest url=/apps/testx/0.1.7.pui sha256=3b4dedb942984c877ca29f30d26d01139770a269809497849c138fdab4adc986
-@seals role=index digest=sha256 payload=56547e82b0aa233b1eaf51b77c69642b87522a4b5d57dac9188793f3e8c4e5ef
-  @seal key=idx-ci-01 scheme=ed25519 sig=8c45c850bf26f1c8ac6c02e63b11adc680ba092363b6e729f1ae01d0f93849641967d95414e893bd14bc538b2696ab77ee2ebd827ab555151e06c099a79ab90d
+@seals role=index digest=sha256 payload=6c047622126e1298e2ddf678f000cf7cb0d2140509464e0319b8baad2c220338
+  @seal key=idx-ci-01 scheme=ed25519 sig=ae0ff8a49b3202182886716c747bc33fe028d962de5c54a1400a405190717cbc139ee9cb14d963d58114bf6e25779f27f12fc2091dacc026c8cc98c206298405
