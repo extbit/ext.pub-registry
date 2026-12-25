@@ -4,7 +4,7 @@
 # ==============================================================================
 # EXT.PUB REGISTRY INDEX — ALPHA CHANNEL (5-day freshness window)
 # ==============================================================================
-@registry id=ext.pub channel=alpha seq=32 trust_seq=1 updated=2026-12-24T21:31:30Z expires=2026-12-29T21:31:30Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
+@registry id=ext.pub channel=alpha seq=33 trust_seq=1 updated=2026-12-24T22:13:09Z expires=2026-12-29T22:13:09Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
   @mirror priority=1 url=https://ext.pub Primary Mirror [.bold CDN]
   @mirror priority=2 url=https://cdn.pub.extbit.com Fallback Mirror [.dim Failover]
 
@@ -64,5 +64,5 @@
       @manifest url=/apps/demo/0.1.10.pui sha256=42ae9d02d4b21d1d2105f712e50619f7b042f1235ca6e9b7f407e8777ef39ede
     @pkg id=extbit:testx kind=native tier=community version=0.1.7 :check :pkg.testx.state TestX Harness [.dim IPC & EVMC conformance runner] -> extbit:pkg.install(id="extbit:testx")
       @manifest url=/apps/testx/0.1.7.pui sha256=3b4dedb942984c877ca29f30d26d01139770a269809497849c138fdab4adc986
-@seals role=index digest=sha256 payload=ba284a08b434cab5039f6c5551c9142ccfe71134e892ca0405df62966418ee53
-  @seal key=idx-ci-01 scheme=ed25519 sig=9162f6ba79f3445fe205adb625f4fb428ddd7d6889110e7dbdcf4cefbb4cc76c0c366053a505b114935f61023c12e90ba1e6a454281b25996ef57dca39763503
+@seals role=index digest=sha256 payload=a31661bbb861b7d37708025dc906ee0e06365d4cdaa5a9df59daf35fc7454bef
+  @seal key=idx-ci-01 scheme=ed25519 sig=f6438eeef26b9ed08f3e4788695b6d55dc722fdd213f72ef2134ee32811877047b3ac39963d3e5aaff9ec5c0570bfdcc8be0a2d0c70c0a14afd660b088d4e70b
