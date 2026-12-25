@@ -205,6 +205,9 @@ main() {
   if [ "$OS" != "linux" ] && [ -n "$SYSTEMD_SCOPE" ]; then
     err "--systemd is only supported on Linux hosts (detected ${OS})"
   fi
+  if [ "$SYSTEMD_SCOPE" = "system" ] && [ "$(id -u)" -ne 0 ]; then
+    err "--systemd=system requires root privileges. Re-run with: curl -fsSL ${PUB_URL}/install | sudo sh -s -- --systemd=system (or use --systemd=user, or install without sudo and run 'sudo ~/.extbit/bin/extbit service install --system')"
+  fi
 
   if [ -n "$REQ_ARCH" ]; then
     case "$REQ_ARCH" in
@@ -970,171 +973,23 @@ EOF
 
 install_systemd_netx_service() {
   _sys_bin_dir="$1"
+  _sys_extbit="${_sys_bin_dir}/extbit"
   _sys_netx="${_sys_bin_dir}/netx"
+  [ -x "$_sys_extbit" ] || \
+    err "Cannot configure extbit-netx.service: '${_sys_extbit}' is missing"
   [ -x "$_sys_netx" ] || \
     err "Cannot configure extbit-netx.service: '${_sys_netx}' is missing (publish or bundle linux-${ARCH} netx first)"
 
   reject_control_chars "$NETX_ARGS" "netx-args"
 
-  _sys_scope="$SYSTEMD_SCOPE"
-  if [ "$_sys_scope" = "auto" ]; then
-    if [ "$(id -u)" -eq 0 ]; then
-      _sys_scope="system"
-    else
-      _sys_scope="user"
-    fi
+  set -- service install --scope "$SYSTEMD_SCOPE" --bin-dir "$_sys_bin_dir" --service-user "${SERVICE_USER:-extbit}"
+  if [ "$ENABLE_SERVICE" = "1" ]; then
+    set -- "$@" --enable
   fi
-
-  if [ "$_sys_scope" = "system" ]; then
-    [ "$(id -u)" -eq 0 ] || \
-      err "--systemd=system requires root privileges (re-run with sudo or use --systemd=user)"
-
-    _sys_user="${SERVICE_USER:-extbit}"
-    sanitize_slug "$_sys_user" "service user"
-
-    if ! id "$_sys_user" >/dev/null 2>&1; then
-      if [ "$_sys_user" = "extbit" ]; then
-        _nologin="/usr/sbin/nologin"
-        [ -x "$_nologin" ] || _nologin="/sbin/nologin"
-        [ -x "$_nologin" ] || _nologin="/bin/false"
-        if command -v useradd >/dev/null 2>&1; then
-          useradd --system --home-dir /var/lib/extbit --create-home --shell "$_nologin" extbit 2>/dev/null || true
-        elif command -v adduser >/dev/null 2>&1; then
-          adduser -S -D -H -h /var/lib/extbit -s "$_nologin" extbit 2>/dev/null || true
-        fi
-      fi
-      if ! id "$_sys_user" >/dev/null 2>&1; then
-        if [ "$_sys_user" = "extbit" ]; then
-          log "Could not create 'extbit' system user; falling back to 'root' for extbit-netx.service"
-          _sys_user="root"
-        else
-          err "System user '${_sys_user}' does not exist"
-        fi
-      fi
-    fi
-    _sys_group="$(id -gn "$_sys_user" 2>/dev/null || echo "$_sys_user")"
-
-    mkdir -p /var/lib/extbit /etc/default /etc/systemd/system
-    chmod 0700 /var/lib/extbit
-    chown "${_sys_user}:${_sys_group}" /var/lib/extbit 2>/dev/null || true
-
-    _sys_env="/etc/default/extbit-netx"
-    if [ ! -f "$_sys_env" ] || [ "$NETX_ARGS_SET" = "1" ]; then
-      _env_tmp="${_sys_env}.$$"
-      printf '# ExtBit NetX daemon options\nEXTBIT_NETX_ARGS="%s"\n' "$NETX_ARGS" > "$_env_tmp"
-      chmod 0600 "$_env_tmp"
-      mv -f "$_env_tmp" "$_sys_env"
-    fi
-
-    _unit_path="/etc/systemd/system/extbit-netx.service"
-    _unit_tmp="${_unit_path}.$$"
-    cat > "$_unit_tmp" <<EOF
-[Unit]
-Description=ExtBit NetX P2P Mesh Daemon
-Documentation=https://ext.pub
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=simple
-User=${_sys_user}
-Group=${_sys_group}
-StateDirectory=extbit
-StateDirectoryMode=0700
-WorkingDirectory=/var/lib/extbit
-Environment="HOME=/var/lib/extbit"
-Environment="EXTBIT_HOME=/var/lib/extbit"
-Environment="PATH=${_sys_bin_dir}:/usr/local/bin:/usr/bin:/bin"
-Environment="EXTBIT_NETX_ARGS="
-EnvironmentFile=-/etc/default/extbit-netx
-ExecStart=${_sys_netx} \$EXTBIT_NETX_ARGS
-Restart=on-failure
-RestartSec=3
-LimitNOFILE=65536
-NoNewPrivileges=yes
-PrivateTmp=yes
-ProtectSystem=strict
-ProtectHome=yes
-ReadWritePaths=/var/lib/extbit
-
-[Install]
-WantedBy=multi-user.target
-EOF
-    chmod 0644 "$_unit_tmp"
-    mv -f "$_unit_tmp" "$_unit_path"
-    log "Installed systemd system unit: ${_unit_path} (user=${_sys_user})"
-
-    if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
-      systemctl daemon-reload >/dev/null 2>&1 || true
-      if [ "$ENABLE_SERVICE" = "1" ]; then
-        systemctl enable --now extbit-netx.service
-        log "Enabled and started extbit-netx.service"
-      else
-        log "Start service with: sudo systemctl enable --now extbit-netx.service"
-      fi
-    elif [ "$ENABLE_SERVICE" = "1" ]; then
-      log "systemd is not active as PID 1; unit written to ${_unit_path} (enable on boot host with systemctl)"
-    fi
-  else
-    _user_cfg="${XDG_CONFIG_HOME:-${HOME:?HOME must be set}/.config}/systemd/user"
-    mkdir -p "$_user_cfg" "${HOME}/.extbit"
-    chmod 0700 "${HOME}/.extbit" 2>/dev/null || true
-
-    _user_env="${HOME}/.extbit/netx.env"
-    if [ ! -f "$_user_env" ] || [ "$NETX_ARGS_SET" = "1" ]; then
-      _env_tmp="${_user_env}.$$"
-      printf '# ExtBit NetX user daemon options\nEXTBIT_NETX_ARGS="%s"\n' "$NETX_ARGS" > "$_env_tmp"
-      chmod 0600 "$_env_tmp"
-      mv -f "$_env_tmp" "$_user_env"
-    fi
-
-    _unit_path="${_user_cfg}/extbit-netx.service"
-    _unit_tmp="${_unit_path}.$$"
-    cat > "$_unit_tmp" <<EOF
-[Unit]
-Description=ExtBit NetX P2P Mesh Daemon
-Documentation=https://ext.pub
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=simple
-WorkingDirectory=%h/.extbit
-Environment="EXTBIT_HOME=%h/.extbit"
-Environment="PATH=${_sys_bin_dir}:/usr/local/bin:/usr/bin:/bin"
-Environment="EXTBIT_NETX_ARGS="
-EnvironmentFile=-%h/.extbit/netx.env
-ExecStartPre=/bin/mkdir -p %h/.extbit
-ExecStart=${_sys_netx} \$EXTBIT_NETX_ARGS
-Restart=on-failure
-RestartSec=3
-LimitNOFILE=65536
-NoNewPrivileges=yes
-
-[Install]
-WantedBy=default.target
-EOF
-    chmod 0644 "$_unit_tmp"
-    mv -f "$_unit_tmp" "$_unit_path"
-    log "Installed systemd user unit: ${_unit_path}"
-
-    if command -v systemctl >/dev/null 2>&1; then
-      systemctl --user daemon-reload >/dev/null 2>&1 || true
-      if [ "$ENABLE_SERVICE" = "1" ]; then
-        if systemctl --user enable --now extbit-netx.service >/dev/null 2>&1; then
-          log "Enabled and started user service extbit-netx.service"
-        else
-          log "User systemd bus is inactive in this session; run after login: systemctl --user enable --now extbit-netx.service"
-        fi
-      else
-        log "Start service with: systemctl --user enable --now extbit-netx.service"
-      fi
-      _cur_user="$(id -un 2>/dev/null || echo "")"
-      if [ -n "$_cur_user" ] && [ ! -f "/var/lib/systemd/linger/${_cur_user}" ]; then
-        log "Tip: keep user daemons running after SSH logout with: sudo loginctl enable-linger ${_cur_user}"
-      fi
-    fi
+  if [ "$NETX_ARGS_SET" = "1" ]; then
+    set -- "$@" --netx-args "$NETX_ARGS"
   fi
+  "$_sys_extbit" "$@"
 }
 
 seed_user_channel() {

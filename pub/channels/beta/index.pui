@@ -4,7 +4,7 @@
 # ==============================================================================
 # EXT.PUB REGISTRY INDEX — BETA CHANNEL (10-day freshness window)
 # ==============================================================================
-@registry id=ext.pub channel=beta seq=4 trust_seq=1 updated=2026-12-17T23:50:50Z expires=2026-12-27T23:50:50Z ExtBit Registry [.dim.italic Beta release-candidate index]
+@registry id=ext.pub channel=beta seq=5 trust_seq=1 updated=2026-12-25T05:26:03Z expires=2027-01-04T05:26:04Z ExtBit Registry [.dim.italic Beta release-candidate index]
   @mirror priority=1 url=https://ext.pub Primary Mirror [.bold CDN]
   @mirror priority=2 url=https://cdn.pub.extbit.com Fallback Mirror [.dim Failover]
 
@@ -45,5 +45,5 @@
     # Release Qualification Harness
     @pkg id=extbit:testx kind=native tier=community version=0.1.1 :check :pkg.testx.state TestX Harness [.dim IPC & EVMC conformance runner] -> extbit:pkg.install(id="extbit:testx")
       @manifest url=/apps/testx/0.1.1.pui sha256=1fd1c46a5df0644e2420b9359ed0d165d09f7cb62ced41e0fd9fa1f3a272a71d
-@seals role=index digest=sha256 payload=94327ff553d3c4177f2f9259383a424e1ee0d434f073026cfefb6581fbfcd519
-  @seal key=idx-ci-01 scheme=ed25519 sig=9ee9a0cdda18ec79fd6ed717b9bd87adbcfb03b6d19b30c145e1c3f8fb784148d4119b21482404c09712876837dcd01be94484f5a027c8b75213f35a40b5310b
+@seals role=index digest=sha256 payload=c0a7681855d1d441b3d4e09c594ace769d083b33fb769abdd159de67c0393849
+  @seal key=idx-ci-01 scheme=ed25519 sig=bc47cd763fff8dce285f6cae89bdabfd3bf4483bf87d31a4513eb967d9ff288361b32db0912e8cda88070762b8c2bfe57dc6700d8ad9aaf7e4efedd06ed9010f
