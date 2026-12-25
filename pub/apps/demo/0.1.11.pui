@@ -1,0 +1,44 @@
+@protoui:v1
+
+# File pub/apps/demo.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:demo
+# ==============================================================================
+# @input template_sha256=24a54935f360a97fe906a25cd8432b6dc4a2b6c002e2513ddd2fb19bd53ad5d4
+# @input triple=darwin-arm64 raw_sha256=319075919229643834f24f2bc46512b67ea6a49cde3da1311b9c1ce3611ebe5f
+# @input triple=darwin-x86_64 raw_sha256=4e950a3fbbe4610e9e695a5e00d372ef70db9d43d7ca9ba4e0434830bab93c59
+# @input triple=linux-arm64 raw_sha256=3dd3f3aaa248592f536599016da859450e4b707188fcea15bd7cc30ff325c513
+# @input triple=linux-x86_64 raw_sha256=5258854fc23774b2c935cb5bef562853dbf8533e123d5e77d2c6f4329b4ce02a
+@package id=extbit:demo version=0.1.11 kind=native tier=community :play ProtoUI Demo [.bold Interactive widget, modal & bubble showcase]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Reference ProtoUI application demonstrating inline bars, global modals, floating HUDs, and confidential PM bubbles [.dim.italic SDK Showcase]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:demo protocol=pui-ipc:v1
+    @route view=app.demo target=main ProtoUI Demo [.dim Dev showcase] -> extbit:app.open("demo" mode="dev")
+
+  @capabilities
+    @cap net allow=none Network Disabled [.bold.warn Air-gapped showcase]
+
+  @billing model=free Zero Credits [.dim SDK reference]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=demo size=122348 sha256=9dc57e299a20a5eaca774d03bfef5af2d264f261394d05287792866574537275 url=/releases/demo/0.1.11/demo-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=c334247542f06cc2ad98a6498e736d7c906ae55b2591a44f237ac8c54afcf0260ad7d0f29afc4ebbb88fd086b567e542ceb6da6c1a0cbf315e0b200125eb4900
+      @seal key=rel-2026-bak scheme=bip340 sig=80a65c22505533589d2ed8cc7ba2c24e4381ef756eb13158c8e7f30857ea0096fb70c1c1bf1f1546152d4ee15c59950100eba637733d4e87a7f7fe69063648b1
+    @target triple=darwin-x86_64 entry=demo size=128361 sha256=91f1f8755155afce9480db9462e428fc1ab7df3f7f89454ce7a337477b403cb7 url=/releases/demo/0.1.11/demo-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=f933ce705b2f238b16dbde39cb033b2c980727d28a3b0309309a7de45d0ea458f8867f034fa74f862eb491c884ee8407533a3838e6ea53f6de266a958b5e9109
+      @seal key=rel-2026-bak scheme=bip340 sig=68068563f553c721b6c353cf883df4789f82dc86c2f8b75ad175e28be1a4bfb4ff1f9253a76d0746b0ab057c9946d471040db880c96e205cb081625d39572105
+    @target triple=linux-arm64 entry=demo size=830184 sha256=bbe575b69d7dddf3b1d7d218c2443fd68f1f1d08b896b409ce0761f5e51533e7 url=/releases/demo/0.1.11/demo-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=839663edc134dfadf89458ab48b0755baa2d182621dc933aeea9f84fd620c4b95ddb7c895fd18357fea6245bf758fff373f81af1afe7dd1360730576b562670f
+      @seal key=rel-2026-bak scheme=bip340 sig=d6693ad6ff890d3865e187e3f888482000ffaf70913905c6c24b20b298ffbdbe98abad36544a9d31e251e82a90c95b59a72641eec49046f7b18148c81a156432
+    @target triple=linux-x86_64 entry=demo size=816824 sha256=7b938a31a1fad9da0d25e79c96eaa7162ef93d47f90c796c859cf37783590aaa url=/releases/demo/0.1.11/demo-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=f1b6eac699739b1c6a940995b430cab26ed82f41bd5fddede103f56f4f185a2b1578db8a5303e07b6c75ca69429d3579c58fd3ec26a58910ade3f6f9e9002c06
+      @seal key=rel-2026-bak scheme=bip340 sig=52162aa25948cb9d0299ccb86c71018fb75a104af37358d7bd46a7637645c07ff1f652fe7d27b20d135145fdc1cd22854a1033ffc2b9250d9145d5c171b1abd2
+@seals role=release digest=sha256 payload=bb59a2d9d02a08e2427b977a479c21dd96d33e7eecbe5b1037885fde22474803
+  @seal key=rel-2026-main scheme=ed25519 sig=6df2d6fe10f721bd1dc33ecffba589a0a4335887d48b502d9bccaf569370128adbff98382a4b8c45e37ec7a5ed97247ad664bbfb39747ce5f671aa7aced7bf00
+  @seal key=rel-2026-bak scheme=bip340 sig=da9da8d8af8e97661bb2eb9e7a42f1a20a9d8c4244d6eb17294890c20e50eaaffab2344cb2ac480b3979db57be7d1c1553f2954cf753ddf9b93c693bb6023a64

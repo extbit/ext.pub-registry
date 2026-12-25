@@ -1,0 +1,46 @@
+@protoui:v1
+
+# File pub/apps/logx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:logx
+# ==============================================================================
+# @input template_sha256=65aa6427d765522ac068e4555450960aa2a6321b732e4e544f722ca68b83fe97
+# @input triple=darwin-arm64 raw_sha256=67268ff3d40bb88d456be2c901e3e967206a604aeaf0d12f9051e5fc161c3632
+# @input triple=darwin-x86_64 raw_sha256=b04b2fd325f84e0f83a1afb5bfd8d25a805ecb06608e12dfaeedf6592a5da1e0
+# @input triple=linux-arm64 raw_sha256=8ef3b83f323c13b89f7b4d946d9a8bfd5711ac075b1d9fbb11273cda652b625d
+# @input triple=linux-x86_64 raw_sha256=815d57817a5c968793b5d98eda33ca032e735c906b459d011419fa42ec890c5d
+@package id=extbit:logx version=0.1.17 kind=native tier=core :logx Universal Logs [.bold Real-time IPC & daemon log stream]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Global console stdout/stderr interceptor, ring-buffer severity filter, and live HUD/Modal log stream [.dim.italic Bootstrap #1]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+
+  @runtime mode=daemon isolation=sandbox autostart=true hotreload=true bin=:host.dir.bin
+    @ipc namespace=extbit:logx protocol=pui-ipc:v1
+    @route view=logx target=main shortcut=Cmd+0 LogX (Logs) [.dim Navigation entry] -> extbit:nav.route(target="main" view="logx")
+    @cmd name=clear Clear Logs [.dim Clear log viewport & ring buffer] -> logx:clear
+    @cmd name=toggle_pause Pause / Resume Logs [.dim Freeze or resume log capture] -> logx:toggle_pause
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Log Storage [.dim Console root access]
+    @cap net allow=none Network Disabled [.bold.warn Air-gapped logger]
+
+  @billing model=free Zero Credits [.dim Core host daemon]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=logx size=143080 sha256=f436da98b8d6e713aa5bb36dab1cffedb43252ebaa0cd82089c7a2e013ca2b83 url=/releases/logx/0.1.17/logx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=ae986c228168a7f7111e991a393f7fb0d63880fb3c002e3ce2181e0026f3d16f1b4a39a5db8df25ba2b52dca35e7b474b0161f503386260b65775603145c9508
+      @seal key=rel-2026-bak scheme=bip340 sig=d4eed977afa156fe1f99da5992b60e6648d60fbb12027e2ea84252d58f7788ea929c0b9bec384a9f4acf7ba14d0e5b5c70302e0878d5d8f3ca8dce38d22f04d1
+    @target triple=darwin-x86_64 entry=logx size=154939 sha256=f027e75afb9e671f01d3b171167242bd365e0c0f27055e57cac815ef41124bf1 url=/releases/logx/0.1.17/logx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=8a4322b27778f5cfa9d9635f0fd35914f784136723a601a6fab57ce2dcf8d49face888a7e7e2866f2e51b55445821064ae374059a910337c1e91bb3331a67d02
+      @seal key=rel-2026-bak scheme=bip340 sig=df8a55b7e3d80cea54e9743c44166bc8042625e04b962785a15503f3f4fe5d94f7c505674c2e832aca9606c81c9abbd385d39c07ecd79dd4c0f101322d9a511d
+    @target triple=linux-arm64 entry=logx size=864699 sha256=6d47e733b20715a826cc335116770bcc7d2e43f043f648d63ddcccedbfaa7227 url=/releases/logx/0.1.17/logx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=2b91a176230e8daab2e25b62b1f6041b91483a0fb7b2668561ec87986c05e386b5147203f5a738c0becee3c282142b61713d9ef5d65fe5d171e566ba89de2601
+      @seal key=rel-2026-bak scheme=bip340 sig=78aef83d297d2bcbbd8ab53f4eb86e6c6c845e3af9927a6562bcb04fe7f1ecb0a553b676982150dc1bb652b701d96ff4ad4bc0736f87b2cac99b7180be01d387
+    @target triple=linux-x86_64 entry=logx size=852527 sha256=c212aba25c094b86f24c599cbaf3500217b4911555f3dfe1f1b12024e8b40558 url=/releases/logx/0.1.17/logx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=03fdfea27472a44baade7563dab84ef999f5df4cc092b8386a3fac4f415adaafecf0b5e0138a947eefc4f204da074ba8e1cc103ec4abf73307eadf6db530e302
+      @seal key=rel-2026-bak scheme=bip340 sig=e4aad56df62de26b8e7cc19397ba7ff282ad9b126054656c54f0cd3102078609fc63371ff12dd787ff5b4c9ad2ead56a1483b5728eff689536a0c93029d05e96
+@seals role=release digest=sha256 payload=4ea3b9288acc92e6c28b9c5580e2d45e72a6aa9bc908474e7bf0bf0dd4e78c3f
+  @seal key=rel-2026-main scheme=ed25519 sig=1f2443c5db39f7e5b6d706987df3df1032253d17e748cb6aafefd3c137c4720ff987fa327276ded7adbe87592551e1120570a3443c048049e5afd9e21cffd90c
+  @seal key=rel-2026-bak scheme=bip340 sig=cf8bb927162530005177889840dc374b10cd83a67fcea717ff98438b277e65f673d73a849fdf7302b5d09a075cc858113c89fbab27875d5bbb06c292ebe2aecf

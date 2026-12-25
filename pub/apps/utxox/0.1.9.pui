@@ -1,0 +1,49 @@
+@protoui:v1
+
+# File pub/apps/utxox.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:utxox
+# ==============================================================================
+# @input template_sha256=d69ec5aa51923d6b23f733e88d4a11e9cd1e67b869deb4a6def9f1715391f33f
+# @input triple=darwin-arm64 raw_sha256=e8db2ea805cfd7c4c3f89f79195e15f12aa0d1de1f67dfc7464de1c2944fa625
+# @input triple=darwin-x86_64 raw_sha256=5e34a184bebd3524d8b2701788d6a44c9d63b6e6a21f7c6e6cf6d7fa71781306
+# @input triple=linux-arm64 raw_sha256=d0a60e83768071d2ce8bdeb4f1be374260e992637396523832d1e63f97cf09f2
+# @input triple=linux-x86_64 raw_sha256=5a71283035a9a97c6edaa6191a5485f209fa4593cf7fac8ce7e9b5233ceac6e2
+@package id=extbit:utxox version=0.1.9 kind=native tier=certified :utxox UTXO Inspector [.bold Bitcoin OutPoint DAG & Taproot debugger]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Isolated Bitcoin UTXO OutPoint pool, coin-selection PSBT builder, and SegWit/Taproot witness script tracer [.dim.italic BIP-340 / BIP-341]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:utxox protocol=pui-ipc:v1
+    @route view=utxox target=main shortcut=Cmd+6 UTXOx Engine [.dim Navigation entry] -> extbit:nav.route(target="main" view="utxox")
+    @cmd name=mine Mine Next UTXO Block [.dim Advance local chain tip & flush mempool] -> utxox:mine
+    @cmd name=faucet Seed 1.0 BTC Taproot UTXO [.dim Insert test outpoint into UTXO pool] -> utxox:faucet
+    @cmd name=reset Reset UTXO Chain & Pool [.dim Restore block height 860,000] -> utxox:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Trace Workspace [.dim Local DAG & script cache]
+    @cap net allow=none Network Disabled [.bold.warn Air-gapped script engine]
+
+  @billing model=free Zero Credits [.dim Local UTXO engine]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=utxox size=118305 sha256=bea3a03484a0c449e21ac95a630c68e75064dbc8f495a71f46bd235d99157d3a url=/releases/utxox/0.1.9/utxox-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=044e07b5a82ef452e31be85c5d306c976edf805e25598d158aac7908b53568ac68fe3f5ecebaccb209fd1c4734d5e89a1e7c43e31be75cfdc0d69c82d8e67306
+      @seal key=rel-2026-bak scheme=bip340 sig=07480671302fecdf42234f48a276664507c9975713382bc61a79e8de815dfa9aa274634867879eeec0d7cad1b62e2caa078c16a05cbaf28764b8e34c13645624
+    @target triple=darwin-x86_64 entry=utxox size=123051 sha256=2fd928d610f9723582a76739a37366049dbece8be50f4e4f13ef6018cd7fb6d4 url=/releases/utxox/0.1.9/utxox-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=f3e604e34fa025f01b5f4527a042f78c80a7d7483577d6a81875d6a8fd47703bbf7ad59287dfd3a951461fa2c540166c284180402ca846bc3ef0e5cc21999c03
+      @seal key=rel-2026-bak scheme=bip340 sig=9c5f0dce658e7f662305e31e643b94a783b99f499241da7b6d70ff397632182cfdba668ace63b3caaffafa4973a401200cd4f8f39bdb5dd9a0807b0b1fbe5c79
+    @target triple=linux-arm64 entry=utxox size=823629 sha256=b372df70da0c1ab1df23e34ce314ea115bfccbf3a01151a60635fe80ea6548bc url=/releases/utxox/0.1.9/utxox-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=797460da35d92392459dd8bc0a7cf52f95cb534d08518aebb60cccda259aff70469c677241d000f1be16ecd125fba630531c0678b05d82cdb20942a05d9e4b00
+      @seal key=rel-2026-bak scheme=bip340 sig=e61ffb47da68953b5d58bf1099ed154f7e53d8e5106d1d64f14b7057792d4c0711fb3618a6a789ef9126e0362f56a8a9201dd75fcf63c3977f7792f90e22f383
+    @target triple=linux-x86_64 entry=utxox size=812352 sha256=5912f6132e76d17a2d7e4c4865c4e12c28af80de7a0826fe5aefe2df2ecf2f8a url=/releases/utxox/0.1.9/utxox-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=7a36d820733f55e9684d140ebd86b143d71f12c197d7d100ab3c135b881c411f776aa5a7cb2ba7860b4e16a94e6d0751c7918e1f71aa1ce07395075145bdd406
+      @seal key=rel-2026-bak scheme=bip340 sig=532b17e4b7ce998504fc018a04f86a884b3bd9c3f093ac21a128bb4e9c3948259da895c92b0eb1ca436edc02c393dffa97c7ab4955a42b688b4e0015ed13c17b
+@seals role=release digest=sha256 payload=83e2c3d75c52aa674563657a12ac696a265a19d90a0ac7e64ff1f3723f47d9d5
+  @seal key=rel-2026-main scheme=ed25519 sig=647b77732f72ec62ff5cc59c3c750e98be8a0dfb02c0b0bb538273ccfd71e71822f99d596930de16a6c7054310e53c38a71ee9c5f65435aa754f941dc4d4fe01
+  @seal key=rel-2026-bak scheme=bip340 sig=e65a77319a0bb417fbc7aa292244e7d4baf0534ba4a8f1fedd03e6b9be3bf9bb2b88e30dc81caf144c0d8a9eb1147672245f2b368ad8b8fe4ecde0d0ea89bcec

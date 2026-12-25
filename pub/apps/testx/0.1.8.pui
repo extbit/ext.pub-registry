@@ -1,0 +1,48 @@
+@protoui:v1
+
+# File pub/apps/testx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:testx
+# ==============================================================================
+# @input template_sha256=89d68ff9eca0ed78744baa73a6f840b1b7646fb5c45974cc44c7b8115827a340
+# @input triple=darwin-arm64 raw_sha256=0108ee6660f8e619c5ce98d9b14eab6a9c138b45e9f835d52417ac4af06794af
+# @input triple=darwin-x86_64 raw_sha256=142e56661540bcdd86473a162277f5bee1f97cb6d5c20fcc0d231bf0a2e07710
+# @input triple=linux-arm64 raw_sha256=2e7be21a2f3341e28021a34685367028bc6a3f48fde51d656a8498a3f9e20d6e
+# @input triple=linux-x86_64 raw_sha256=6431fc8ff89392ce9c91918910e4b317f05d0c57016be74fb8734ae421a6581b
+@package id=extbit:testx version=0.1.8 kind=native tier=community :check TestX Harness [.bold IPC, JSON-RPC & EVMC conformance runner]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Automated integration and conformance runner exercising RPCX HTTPS JSON-RPC 2.0 and EVMX Cancun bytecode suites [.dim.italic Diagnostics]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:testx protocol=pui-ipc:v1
+    @route view=testx target=main TestX Runner [.dim Conformance suite] -> extbit:nav.route(target="main" view="testx")
+    @cmd name=all Run All Conformance Suites [.dim Execute Curl + Foundry Cast suites] -> testx:all
+    @cmd name=curl Run Curl JSON-RPC Suite [.dim Verify HTTPS JSON-RPC endpoints] -> testx:curl
+    @cmd name=cast Run Cast EVM Suite [.dim Verify Cancun EVM eth_call execution] -> testx:cast
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Test Artifacts [.dim Diagnostic output]
+    @cap net allow=all Loopback HTTPS Probe [.dim Connects to localhost:8545 RPCX]
+
+  @billing model=free Zero Credits [.dim Diagnostic suite]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=testx size=119600 sha256=ea33f5b7a0b13d009c5e9ef1e0a57aeb82085cb77f9e0f74006b19ec15356a5c url=/releases/testx/0.1.8/testx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=e187586220347660fec47ac4c1eb7d64b62bd175971fd863e82a9fa4a2e170d2a0165a22ce83e674684c8a56733ee12cf29f4212d80a943db157fa9e97bf7c0a
+      @seal key=rel-2026-bak scheme=bip340 sig=a72bd3d1406f3b65ca49eff225a54640aaa53eac6a3bda46ea1aeecd025a91f1a12a1f3b920a09dbf4ef92edc2279f303aeeaca518e45b160239c4eb45272a7a
+    @target triple=darwin-x86_64 entry=testx size=125435 sha256=6dd86d9594d91e7dd5b7016f73629728e1352ba1ebf98faaad00196ce6f378bc url=/releases/testx/0.1.8/testx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=489e9fef519f54a7ca4970e0cea11fa608d85748235b752e772ed531bdf2529bc9f4e8a0aa25d044c9f7fec56bc9558e0491474cf13058c4a9d44281a2c5c703
+      @seal key=rel-2026-bak scheme=bip340 sig=1548477ea2d9a0328c549c15ce81c05fbe034de31c5d0351f95dbff497610d705bcdfd47d28c12cfb312577790014cb32e850d20f27dfe0e38d0d3f338e0608b
+    @target triple=linux-arm64 entry=testx size=875268 sha256=b6db6a1ffeaf0964ed0d8172b7e143acc272ebb3927070d2e154989ff81a4600 url=/releases/testx/0.1.8/testx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=7f6aca2c2c994af266f6d8eff282b57c07fbfe510286a2482007c2388fb8e2a0f6ac3c01f71c175ccaace3ede08075419a09565f4596286dbbb37496b841a50c
+      @seal key=rel-2026-bak scheme=bip340 sig=6d8c9bd1da4e3eb746ca3350ff7a91d13f82e69070068a61cd39407a950034f1f8b50f074531554440870ac74cbba7cab9c0c02d8d662e03091209101aecdec4
+    @target triple=linux-x86_64 entry=testx size=864718 sha256=ff780e6f538d56d120b1f38cb7dee05ac9c40bf367a0320f8692c3ead3c419b7 url=/releases/testx/0.1.8/testx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=0fbe0d4893d8f2b2dc48a56b3f70c4b169ebbaa572a37b8042e9273f1009fe784d83bb05c692623971afd059bfb85d612faee44d69d60151431f9643f3a70801
+      @seal key=rel-2026-bak scheme=bip340 sig=9ecba56b09da174604d92b6c54b11b72c179205f4581400436e28e56df5d448751c9d7c4e2abcf53daafc71a7bbcd53de11e72efa92b08eea9bfedcd97e1b8e8
+@seals role=release digest=sha256 payload=ee7a8961e18ffc7ad15b9de221af9071ec437e309f41fc442409b833a8291ce5
+  @seal key=rel-2026-main scheme=ed25519 sig=c8fee1084952e26c84d0e6f264089f54f54a6f148ae35cfcbf9faf453c39eb1545cbf3d6e7b6db2939c3fda45fa3b9dce5624b587d8eacdc07f5f4e4846f7005
+  @seal key=rel-2026-bak scheme=bip340 sig=304bfb7cebfb9514f2c5c57947fe019abbc0200b2323af83d95acffed084c8d7de8b3d4df2af70cc1fbe48ece46106734f9a105430569c2195e935d20cf64521
