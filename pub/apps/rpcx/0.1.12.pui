@@ -1,0 +1,50 @@
+@protoui:v1
+
+# File pub/apps/rpcx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:rpcx
+# ==============================================================================
+# @input template_sha256=08e565d37f95c35a307084a4ddfa1d6d1deef5f512dc59da721d4e7284c5be9d
+# @input triple=darwin-arm64 raw_sha256=6132e1fe3ab2855e3cf996a7ba0146e117426fa94462fa8969f69fcada877f3f
+# @input triple=darwin-x86_64 raw_sha256=7c1a46861f67518c3adabac39244ea8ab6426539251af659d398ec16e6677bab
+# @input triple=linux-arm64 raw_sha256=fabbf3d863b39b6fba85815450d58a4a69d2dbad4655ff8e7ed2b630805e4977
+# @input triple=linux-x86_64 raw_sha256=a3a4b83dc037dd25cd5c63307b81d05866a6ca972c371f3a12ff56f5d8ab81bb
+@package id=extbit:rpcx version=0.1.12 kind=native tier=certified :rpcx Local RPC Gateway [.bold JSON-RPC 2.0 HTTPS edge server]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary JSON-RPC 2.0 HTTPS edge proxy, localhost SAN certificate generator, and EVM/UTXO request profiler [.dim.italic HTTP/1.1 & TLS]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:rpcx protocol=pui-ipc:v1
+    @route view=rpcx target=main shortcut=Cmd+3 RPCx Gateway [.dim Navigation entry] -> extbit:nav.route(target="main" view="rpcx")
+    @cmd name=toggle Toggle HTTPS Gateway [.dim Start or stop JSON-RPC listener] -> rpcx:toggle
+    @cmd name=start Start RPC Gateway [.dim Bind HTTPS JSON-RPC listener] -> rpcx:start
+    @cmd name=stop Stop RPC Gateway [.dim Halt HTTPS JSON-RPC listener] -> rpcx:stop
+    @cmd name=create_certs Bake SSL Certificates [.dim Generate localhost SAN cert/key] -> rpcx:create_certs
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Gateway Cache [.dim Route & TLS state]
+    @cap net allow=all Edge & Upstream HTTPS [.dim Loopback listener + upstream RPC]
+
+  @billing model=free Zero Credits [.dim Local RPC gateway]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=rpcx size=1702536 sha256=a12eb659666c57a2c09278b46e838ed1410715999846bc140049ce910c44a9f3 url=/releases/rpcx/0.1.12/rpcx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=9b32162765688daebd53ad2e71b4b3225efc2c4ef723cf4c3dc08f94eb489c04340df66186f9f0cdad5fc684392d0e74b3f024073b87008138cb875d059a4806
+      @seal key=rel-2026-bak scheme=bip340 sig=44626e3b23bf0cb0216a81cf8f4c5486ef61157b0795ffa8507f40b302d627623aa2b4acfc9ebd6e21e6b74829c933c7ac39834968f18867ab94cc0428d424fa
+    @target triple=darwin-x86_64 entry=rpcx size=1860540 sha256=06ea40ab6df2717bedd5b06be997b0b7afb137e5ced10f9ab40499a50edf189e url=/releases/rpcx/0.1.12/rpcx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=b29420a85471ea621a5aef0486f4381e687240c2871d84d5cd47e1ce9936bd581af13d0720b0526804d308c80acdee10c504701b8b713d6b62f7d7d090c84e0b
+      @seal key=rel-2026-bak scheme=bip340 sig=9547abc894a1c2e30a0021748058950214a297fd8786ab2aadad65ea76bae301e7e502fcb5200be19ca05ca844bfdaeadc4ff65b5ec4f90bf2c1bcc714c4102f
+    @target triple=linux-arm64 entry=rpcx size=2820788 sha256=fc7e548aaf1e7d0078746ba3faefa1f81feede95b65fec2b2acbe0953fbb7779 url=/releases/rpcx/0.1.12/rpcx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=c7bd6c64f9df2c9e5550e998c3482b460b1effe918c89311eae2a0e0994591f7990da4cd8292cebde7a95acd255f268f1804cc6e5d8c27d7735531c4fe057d02
+      @seal key=rel-2026-bak scheme=bip340 sig=ecee791d36582f94d83038610e3c1054054ed229683be244635c883608892fbc5eb9cc73ead4230db27e28aed17ef7aefcb0466e608c8789048db23c109327a6
+    @target triple=linux-x86_64 entry=rpcx size=2823896 sha256=3f3d22f53a5121d9d373aaae4cff7cd8994436b179bf0baa00b5bf9d89a658f4 url=/releases/rpcx/0.1.12/rpcx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=f6c9de129a8acf4bb46eaafbc0000971b5b2589b62ba75f7f37b325252764ef7fa9082f2ba5a056c2a02bc38278201ad883eaeb8eaff7931208c51802904d70f
+      @seal key=rel-2026-bak scheme=bip340 sig=f37a7be9198c52e249772fee7a85b70cd8d86ed8339115a4f7e9695eac488eb1d7c2edb2c730b2df8742b461b6a97102fae031e555186e0f427184e37b316d14
+@seals role=release digest=sha256 payload=2cd59f621cc3a388d4c5ffa30a75dcfe8cdce15b7222344e34567d72bbdac842
+  @seal key=rel-2026-main scheme=ed25519 sig=6e24af48d2ff60d90d60c892b7c236fc7bfd2491b3d808b437032de5c56cc559252f6dc5730aa2d83a8f0184705856d4329f0e7ba69f9694ff1ab9a78f05d108
+  @seal key=rel-2026-bak scheme=bip340 sig=3cd305163edac0a2d9b042ba6c3506ca17b9a501edec48d3a3f8b7d0df17824efc758499dba9ba38c180d66b6d5e5f1ba4bfae511d93fc7ff943939cb7a1bcbc
