@@ -1,0 +1,66 @@
+@protoui:v1
+
+# File pub/apps/rpcx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:rpcx
+# ==============================================================================
+# @input template_sha256=43666451d5e7976a3e4b15d9713ebdeba2725b74e2cf7b760b87890ca75416f4
+# @input triple=darwin-arm64 raw_sha256=f69186c29c9ffa382b37c6f4020f5d0a495ac00f655a07df3e4c65dd1b318cf2
+# @input triple=darwin-arm64 role=ext raw_sha256=ae9891c09208273e674f9ebb86e6602303bb5a2ac428dfc90de789241dbe519b
+# @input triple=darwin-x86_64 raw_sha256=1df3cf95b6da4c8f0d76592d7f2fe055a693c6d823e3d35482a83e2033bafff5
+# @input triple=darwin-x86_64 role=ext raw_sha256=2310577a4c350678495eeac0c22b05d5a04d623dcfb219a496cf30035f5f3a2b
+# @input triple=linux-arm64 raw_sha256=0d25877625d7c430946d079c7648be83dd4f6303c5ef53ab4ab1df372a64c304
+# @input triple=linux-arm64 role=ext raw_sha256=c0eea73f11781c54c153c8df3b0ee7ed9336de654627bca832e6688cc22e8d1f
+# @input triple=linux-x86_64 raw_sha256=9a07e88887d7f733b0ccd72ed2441e9c6f17276b440c0fc821b5abc9247fc63f
+# @input triple=linux-x86_64 role=ext raw_sha256=6ccd3238fda46e6fb6274051dd8b52ed10e309edb132bca8bf1b29571e95720d
+@package id=extbit:rpcx version=0.1.14 kind=native tier=certified :rpcx Local RPC Gateway [.bold JSON-RPC 2.0 HTTPS edge server]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary JSON-RPC 2.0 HTTPS edge proxy, localhost SAN certificate generator, and EVM/UTXO request profiler [.dim.italic HTTP/1.1 & TLS]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:rpcx protocol=pui-ipc:v1
+    @route view=rpcx target=main shortcut=Cmd+3 RPCx Gateway [.dim Navigation entry] -> extbit:nav.route(target="main" view="rpcx")
+    @cmd name=toggle Toggle HTTPS Gateway [.dim Start or stop JSON-RPC listener] -> rpcx:toggle
+    @cmd name=start Start RPC Gateway [.dim Bind HTTPS JSON-RPC listener] -> rpcx:start
+    @cmd name=stop Stop RPC Gateway [.dim Halt HTTPS JSON-RPC listener] -> rpcx:stop
+    @cmd name=create_certs Bake SSL Certificates [.dim Generate localhost SAN cert/key] -> rpcx:create_certs
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Gateway Cache [.dim Route & TLS state]
+    @cap net allow=all Edge & Upstream HTTPS [.dim Loopback listener + upstream RPC]
+
+  @billing model=free Zero Credits [.dim Local RPC gateway]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=rpcx size=1702773 sha256=4b31d4bfa57ea345342a9a93bdc854bf66df35c1f5d3b53ebf36729061e55376 url=/releases/rpcx/0.1.14/rpcx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=5ebec7b3b0eda87abc3258dd4b921284885d10b2eddd00368f002f1170e54bbf02d4da0965bae41e41f0200d009f135a7dc8ade8ba557b34f1a5666dd204b606
+      @seal key=rel-2026-bak scheme=bip340 sig=c8088be0c1d06d1b6d97c8c638e8f3015be8c9097c62605fd8a7cd144e8f6885c1c2d130c89d728b0fc97125ed28eb0fa85c49faad1cec9f4b3eaee6dad79be2
+    @target triple=darwin-arm64 role=ext entry=rpcx_ext.dylib size=10992 sha256=4106f6f5c5a9c37fcc3846863efab8c2962b0c9b9003c13c26ab5818c16adfb0 url=/releases/rpcx/0.1.14/rpcx_ext-darwin-arm64.dylib.gz macOS Apple Silicon [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=267840ec9bf69f2fa6e17971297fbe54dbe11bae3c686d2412885f10cc7df96a3fc8982db14fce3496554dc92d61d14ddadafe4fa031264bc0e8dffa7c08ed08
+      @seal key=rel-2026-bak scheme=bip340 sig=32a7ea820051bd064a9e6400ad5eb62beeeb3d09e5c05279dd6c4bf964618cb956549b782d72e96b38f731a64c43d9164b32852c0caaa3296adb84c63b97872c
+    @target triple=darwin-x86_64 entry=rpcx size=1860459 sha256=391aaa59abae515f82f8515db4afea0a753962cf23acbe7759eb0a73c6d37153 url=/releases/rpcx/0.1.14/rpcx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=cfe3bf90df9f25d34ae5a8b6bff841cb8239685b1641231f61a54f81fedeadaa05aabc58cf779c15ab4ad50350fa7e4a1f48f9ae9380f8e9d0f86812c0575d06
+      @seal key=rel-2026-bak scheme=bip340 sig=567ecf8c69c1c1ca22b9218e317d83f057332194f14f80a4338fc35ece74ac4826f3ba8a06584d0bee357db9f23e9784c267fabbbfeb39a8a51934bda687f6fa
+    @target triple=darwin-x86_64 role=ext entry=rpcx_ext.dylib size=12046 sha256=5dde1917483470c51c8cb9daf11c5253b4f8d12b5e55d9dfe94bf445c95fcb38 url=/releases/rpcx/0.1.14/rpcx_ext-darwin-x86_64.dylib.gz macOS Intel [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=02aafdb999b1eb683830a2de46f33d322ed8b82a5aaeaaabf4d1a4ec568b86555e3b1c81d67c594d55f0fb0ab2a19d0e123f4e96f3f451c2a4687618ead7340c
+      @seal key=rel-2026-bak scheme=bip340 sig=8100053d6d746fdfd4c69968111f4ef6b49399c4f6215ef21540d84db0e6b02d30659807d9a4e942c7e819d913d69d010fcf020a5f305f5a02c97625061aafa2
+    @target triple=linux-arm64 entry=rpcx size=2820811 sha256=a4953a3e381cedc38acf8ce004b6ea13f2a06ef52b301a2cb1bddd6d2ee48bbe url=/releases/rpcx/0.1.14/rpcx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=46e54a53012d27b868d92abd44d3cc47704ed740615348a72804f466f02e2f8be685c571c8f3bddd37638c2c80812a246191107cb146a8a014444f1edee3650e
+      @seal key=rel-2026-bak scheme=bip340 sig=444ad2b27a4da79ede4ff09f7261f1e2ef20607f7257678e2a564de379e9209217052db169e0b4ac0e3887976ada9638ed10205611cd8795e3cb42b89268569e
+    @target triple=linux-arm64 role=ext entry=rpcx_ext.so size=13283 sha256=b48636d849c340039d84cad04e02ba95ee994431f51496b4e5ebb0658d7f9090 url=/releases/rpcx/0.1.14/rpcx_ext-linux-arm64.so.gz Linux ARM64 [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=e42f959cc789243e634aa68415b1fcd1dc88b52bb8eb8c6afc47d91b0337f250e90a0eab5e8111f71918634e5fc0c8280c8ccd686681e87217e6c91609b8740e
+      @seal key=rel-2026-bak scheme=bip340 sig=a14a126dd0fc0958002328b424af34d96bde4a5b20a5b58015ecadcae6d35cef669f3da191c218f517c4ceca935581aac5c5d5d7f172d3bdffaa82f350105def
+    @target triple=linux-x86_64 entry=rpcx size=2823989 sha256=a811741f82409314b03a821ea22db0d1264ba08de92e95e64311dfac23d938ab url=/releases/rpcx/0.1.14/rpcx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=18e84ec38e0530cc1bbfbdebaab4250fc585b5a49869fb9e199f63e00db87cbd75bbed7ef3284b6a78b93395599797e010bedc3b5ff8fdf70c7251231618410c
+      @seal key=rel-2026-bak scheme=bip340 sig=131d86ded052df827e4f872f9fd41957fd01de1ed10942a217de6723a37381567ec18722e779f5f2204626797fcec0bab92bfc4d1983e3170d087cbf42e129be
+    @target triple=linux-x86_64 role=ext entry=rpcx_ext.so size=13662 sha256=1386128a7323b93572dfc9f9dee18be778b3d717ea725fcd40573796b3c7b355 url=/releases/rpcx/0.1.14/rpcx_ext-linux-x86_64.so.gz Linux x86_64 [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=5bba558430faa67014ef2724a7747b40e77c1b7d4650a90eb89e86f48f27745a661db16c38c3a81a1b4dac21ab469e903c98bf41f1619dd47b1cb42ac68dfe0a
+      @seal key=rel-2026-bak scheme=bip340 sig=794b33ec412250d978239a280619eaae4401549301f1a240494f84527edf950c8c7fe5c36da25e16c2251d2c92c8015f0aadb8b909f8189467f9bccb5b85f0e6
+@seals role=release digest=sha256 payload=c5706da65227f9c9ad458b64b8c6351b93f42fdcca4faee603535ffb4f567a5f
+  @seal key=rel-2026-main scheme=ed25519 sig=131c0e60ef6326732ef8b5ff54a7e59b33d567aa978c9169cdc7a2a6677506763e1fdb0583100e048b9890b4fccadcd0db8b1ac93625b70dd784fee513132900
+  @seal key=rel-2026-bak scheme=bip340 sig=9a2ee9df812f00d657bdccb96a3a9e67c58d8f763e02e6149dfe245203db853e23af592fb0c1993f05a92223ba2d97eba6adc08afcd58348be79571f09acf362
