@@ -1,0 +1,47 @@
+@protoui:v1
+
+# File pub/apps/smart.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:smart
+# ==============================================================================
+# @input template_sha256=98aeda2139d1da32657991c246e56280c879245e6b67094aa75976a9c244cdf2
+# @input triple=darwin-arm64 raw_sha256=c28dd5f97b505e685864beaac3de9253aeca0a4cb611ca8ff3b4b1aca954a345
+# @input triple=darwin-x86_64 raw_sha256=d2e16093d25687fc3b4378395c630e66248aac4306b7411b3e4b282115adf8ab
+# @input triple=linux-arm64 raw_sha256=a87367f5353dbc25a6663ea6db2313964115f7603a9ecb3bcae1f746b1b996fd
+# @input triple=linux-x86_64 raw_sha256=027ef9c7eeb294597cbbad0d05bc8419107938ee3edee3b59b5a0760764adc4a
+@package id=extbit:smart version=0.1.8 kind=native tier=certified :smart Smart Studio [.bold Smart contract, ABI & workflow intelligence]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Interactive smart contract composer, ABI calldata encoder/decoder, and automated PUI workflow assistant [.dim.italic Contract & Agent Studio]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime targets=native-bare,native-daemon default=native-bare fallback=auto mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:smart protocol=pui-ipc:v1
+    @route view=smart target=main Smart Studio [.dim Navigation entry] -> extbit:nav.route(target="main" view="smart")
+    @cmd name=reset Reset Smart Studio [.dim Clear active workspace & session state] -> smart:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Smart Workspace [.dim Local ABI, script & session cache]
+    @cap net allow=none Network Disabled [.bold.warn IPC-only sandbox; change to allow=all for HTTPS APIs]
+
+  @billing model=free Zero Fee [.dim Certified studio]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=smart size=3573374 sha256=2d0e50dba0a7a9d196c54d439bf9a4c257f08268974d85636da7f82f31c61790 url=/releases/smart/0.1.8/smart-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=5d47664501f721590b67b00477a476d31bfd7355427cf12b3b3e085f6d90dcbcfcac7ab07c039d614d330a50a3cd82e4214de43ed6c7de3433054c51f3ae8105
+      @seal key=rel-2026-bak scheme=bip340 sig=90b677a651d0d261a0866f4b7a7656b83e2a3b269ca52bc8905aba2a33794450ae8cb232f06583d84a8500b501bd06153d1a9da11bd3ee5bf98623c74088d00e
+    @target triple=darwin-x86_64 entry=smart size=4007588 sha256=428254a6051bfa52d5b382ff19b399ff7f22dc788f0fcd78215f8715b69d992e url=/releases/smart/0.1.8/smart-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=530693b142eb5caaa6ff834292e4948e13ed7aea180b6fe9b279079c73976ef549284fb293ec4e0d1bdd02652f9f67ab7bc6b1cef16907059659bd244413f509
+      @seal key=rel-2026-bak scheme=bip340 sig=6cefb4bd3a4b338a032bac12603ebbcc88005835449d8d2c75a0c7d0e3e53f2abb3627cfe2461960b831aa5c2e0c6aa0dcc3f276f336d9a3a7386d7796d12ec6
+    @target triple=linux-arm64 entry=smart size=3497134 sha256=804d0c8c5d217f3cf5b775ada467080012d8bb6b4fb128cc5d89fe936ede3268 url=/releases/smart/0.1.8/smart-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=66a95b55d89e3622bb00e1f3c2cf99ef85a1f5a36f674fdf23a6616c9b70e104bec8b4f7913b09bd18f18e0bfe352aec922c7e6e505d16990dd32562ac7e4f03
+      @seal key=rel-2026-bak scheme=bip340 sig=bfc2c6889ca3bbb2a8c0e615bdc334342351ad0a25644e4572f239429175407fc8dc4dd6ba37706585c83e59091de8b6981af4a239cbab3277c120885a4a251f
+    @target triple=linux-x86_64 entry=smart size=3893283 sha256=5e32abf379c2d76da76671d184d9df77bdde55d98d0fcd6d7158eb4824e6a735 url=/releases/smart/0.1.8/smart-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=aae89723bba514ff4a7a184d75735a5cf00306141ae05ed2b580e14145f66cd948041bf27309de3126633eb8f47fac006d17a20a81db0c160d12dea48f99f70b
+      @seal key=rel-2026-bak scheme=bip340 sig=219660ddd0f08fa6948e593c657c12a4194a8307f5ce873af4568e08ffa32a9041b94f74e7c45ab8c8a0cbff6cba11772ec0abcd27de23269156e673d9e135ce
+@seals role=release digest=sha256 payload=3a597a6b613f7f1337101137e45709a87609044f0b4bf340789d26434101dc76
+  @seal key=rel-2026-main scheme=ed25519 sig=bf30653757d605da3d16d3cfcaae5b4cd8ee4e0cab3fb0df049d271aeb2f55c2a546ffd5db9d07fafd7386b0da3ca3419d564b0f3e2e6ec1f09bc29bdb28460a
+  @seal key=rel-2026-bak scheme=bip340 sig=9fd67d082b4cbbdc3b386339c091dda843fe109c39da28df3941bba9eddcb8902ce72bdc51507d26bb3a9050946955b511a3d1410b8152da33ba02f4d8d4feb2

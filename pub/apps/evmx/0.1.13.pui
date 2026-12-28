@@ -1,0 +1,69 @@
+@protoui:v1
+
+# File private/pub/apps/evmx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:evmx
+# ==============================================================================
+# @input template_sha256=72f9af6a84f243a8b5cca6597e69cd464e03c84faabca077cbd9e11d8187a5b2
+# @input triple=darwin-arm64 raw_sha256=7806b16cd61445356e5244fad4bb35b6370309f5fb84f798aae709eb17e2c160
+# @input triple=darwin-arm64 role=ext raw_sha256=eb6d6a40b42d81ef6036a5710572d80e1a05b0800b4f3abb44c27a125dddc027
+# @input triple=darwin-x86_64 raw_sha256=f4f74934116071b0f7c2dfed48d48e336348390945fbc399def3a5da8e3ef924
+# @input triple=darwin-x86_64 role=ext raw_sha256=4f44d7b3193ec3a30316a4f9a6e4b80a8741dc9f565d3a66bc2f4c37d239b972
+# @input triple=linux-arm64 raw_sha256=712cb1c3063599274e42ee05e8861dfc252fe599ce1f1f480be1b082af518994
+# @input triple=linux-arm64 role=ext raw_sha256=4b9097ee4bf1f16fe55614fe1101a649a0f16b6734ed030dc2ac0f3231ffe28f
+# @input triple=linux-x86_64 raw_sha256=1f8a41d947120d56cb2a17f26fce6a96203355662adf975d9cd43a41adf1daf8
+# @input triple=linux-x86_64 role=ext raw_sha256=bb9346c67dff81eb04a2500f3322ecc50a50cc0d10719b44db811d2e5a0c483c
+@package id=extbit:evmx version=0.1.13 kind=native tier=certified :inspect EVM Inspector [.bold Cancun EVM stepper, stack & memory profiler]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Deterministic evmone Cancun execution backend, opcode stepper, and 256-bit stack/memory debugger [.dim.italic EVMC Cancun]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime targets=native-daemon default=native-daemon fallback=none mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:evmx protocol=pui-ipc:v1
+    @route view=evmx target=main shortcut=Cmd+7 EVMx Diagnostics [.dim Navigation entry] -> extbit:nav.route(target="main" view="evmx")
+    @cmd name=unlock Unlock EVM Inspector (450 Credits) [.dim Permanent enclave-bound license] -> evmx:unlock
+    @cmd name=restore_license Restore EVMX License [.dim Recover existing 450-credit unlock] -> evmx:restore_license
+    @cmd name=edit_bytecode Open Bytecode Editor [.dim Load & debug raw Cancun EVM hex] -> evmx:edit_bytecode
+    @cmd name=step_next Step Next Opcode [.dim Advance EVM trace by 1 instruction] -> evmx:step_next
+    @cmd name=resume Resume Execution [.dim Run active EVM call to completion] -> evmx:resume
+    @cmd name=reset Reset EVM State [.dim Clear stack, memory & 30M gas state] -> evmx:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw EVM Snapshots [.dim Local state & bytecode cache]
+    @cap net allow=none Network Disabled [.bold.warn Air-gapped execution VM]
+
+  @billing model=unlock cost=450 sku=bizx.unlock.evmx Permanent Unlock (450 Credits) [.dim One-time VaultX credit unlock]
+    @meter unit=credit cost=450 sku=bizx.unlock.evmx Unlock EVM Inspector [.dim Permanent license] -> evmx:unlock
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=evmx size=300631 sha256=df16e836718c0d217840617e9e113b43e4ba2e495c64efceb12b676408357cf1 url=/releases/evmx/0.1.13/evmx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=a7b44624a2942af4a2271e45e753ec6893db06e7c390fa1c91ba421c714e6c7303fec8df69504ecc55cf7059a764d65bfa2729e7f34e263e024c5c836891c70a
+      @seal key=rel-2026-bak scheme=bip340 sig=f7d1dba1904283e29ce9fcf19ab2ef196558370529aeec05143bd1d6923e932539333d4d170d8e81dbe4dba9e6029971584fb05a3827683a934e7c9f208af845
+    @target triple=darwin-arm64 role=ext entry=evmx_ext.dylib size=8834 sha256=9cb25debb011451af61a3c213851ff364999b6bd590bffa538e1831ae5ad39ca url=/releases/evmx/0.1.13/evmx_ext-darwin-arm64.dylib.gz macOS Apple Silicon [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=35756f0aef1676455598492da0146b4b8901b84fa2178ca3bbcbfdc7522f5bbf179837abf848351780eea07c77fd6758708589216f798634a2cb92ad3d591f0d
+      @seal key=rel-2026-bak scheme=bip340 sig=e1f7bbb923b1317bbec4a018b36974f4a564350e5c355249b9da606c7f3960e75768473d5fca5d93d39f5b921429787cb4e182d636366af371bff5af09db845a
+    @target triple=darwin-x86_64 entry=evmx size=332911 sha256=1b61ec7b990047c130a00cf243e76809a8b99f00cd3f927a19f0385f7f6bf015 url=/releases/evmx/0.1.13/evmx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=568aa53b986dacc65ac4b844033dd989adc38cf4e3b46aaaba336367afca0987cce7dc60de08376ab713db0101a4273f4c259412ab220dfbe068c0ad7cce770f
+      @seal key=rel-2026-bak scheme=bip340 sig=097b7bdb5da9b3e0e73a000d538688890ec10f4a3a4a4b5af3b74ebebb533d57467876a97ba51c8de6e6172e44ba77f27beaf494d81bad64e6692ee0f8667619
+    @target triple=darwin-x86_64 role=ext entry=evmx_ext.dylib size=9520 sha256=1752b2cfe5e599e6046c530b76316afe73f94803a4fc198bc30a0232993c3783 url=/releases/evmx/0.1.13/evmx_ext-darwin-x86_64.dylib.gz macOS Intel [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=0d8c321a6a80f4102644506995e6faa58c373b66e13f381647ff88941ef89186fe5be42e7b822ea6b2e17cc99925c35e13e4e81327a5893b1555657de4e7250e
+      @seal key=rel-2026-bak scheme=bip340 sig=c49315fc06b31b06aac9938634a4d37cb776aa0b1bbdb838394585c9554f0253a382f591639a7f6adda5588d10a55010dc2f648ffc1cf25caea0d591a9a47107
+    @target triple=linux-arm64 entry=evmx size=1096761 sha256=7686c74443f18e1c1f49c27057c0d566905de1852704aa70ee401614b63243c4 url=/releases/evmx/0.1.13/evmx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=8a814c8518ffed0028fd8d4bfe6563b6d160a1cddc79bb198ec1447427bb0a91e1ee39451b6df7f8acfe2cfa4ea21c029e027fc6a938def8f1d05446fac55003
+      @seal key=rel-2026-bak scheme=bip340 sig=00a906eda7d847d1cd6210a8c9dfb6d5c88452e974b3511c2cdd5da1b00c78baa6da50e8b5528e9e2a19fcb086ac6c4c87564dd4f797754cd2cb4e9558c6a297
+    @target triple=linux-arm64 role=ext entry=evmx_ext.so size=10911 sha256=930dbd8736ba49971e26ac35f822fc53d0080272ce0d301ba56f6b2889e6f325 url=/releases/evmx/0.1.13/evmx_ext-linux-arm64.so.gz Linux ARM64 [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=7e0b267be64554281c934ff8c1bbaa634961c0f456f220e96524a4099f4fca7fd3ec5f901d15146aa0b94c509fd8c7c78ece00dfbef48e7da25c003814f2010b
+      @seal key=rel-2026-bak scheme=bip340 sig=147d70add9e65c968b1dcaa897e7e6e4021862a6acc203ed2bf8435dfebae2cc2027d5c7979813136d16334183dc7484f66e2720ce8cf749f624e368a5103a27
+    @target triple=linux-x86_64 entry=evmx size=1101483 sha256=63793f5893251e0ef7b4e74e376a3ffaf107bb05f9f74ed0a5e4b989f1e688c7 url=/releases/evmx/0.1.13/evmx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=90664cacd379d1c7ebac676c11b4493e62cf0e5cf29986f73b0fe9ce3e76f5e8eaf749c55d2417acda9bca8f339ecbeee28a0371b42dab84fe112f417a023106
+      @seal key=rel-2026-bak scheme=bip340 sig=624af3048f2e928d66db9dbde14509ab6c22d719f698a048d11bbc3eeb0824ece6423bc721534b4de83f051bdcb18b79234ce35fd55c73d05dcfa8d7acbe7b74
+    @target triple=linux-x86_64 role=ext entry=evmx_ext.so size=11601 sha256=e4b36d3da4943983a9bcdd24f289472611b2c465b778928839ffdba017f4aed2 url=/releases/evmx/0.1.13/evmx_ext-linux-x86_64.so.gz Linux x86_64 [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=d0c06b378344391df5605c2863a3b0d5c243ec0d20c478c9238862b270b6dfd39c0739188ccb73f686e27a53b7589ee5765929d62ecc58db37627e82cda7a60f
+      @seal key=rel-2026-bak scheme=bip340 sig=361fc5e831368c7d77a9e715c70fbe50293c6bfe6290dc82b15fbfd6b377f55809c239063ed4ae7d0e960a6c5486421f4e0e10d97dd1016c06b6b1c2ed35df66
+@seals role=release digest=sha256 payload=37f344d22361cada9c6b61a86536480166e3873cf096eda26c0c979f9d53084f
+  @seal key=rel-2026-main scheme=ed25519 sig=afd5b5d38f518267c7756572ab53a378f4b413b93d8e984656d488fcbfc6eb00dfb692d17ee13a0eb55ee73db34bc24ec5cf47f3fc38086c87f7317698d33c0f
+  @seal key=rel-2026-bak scheme=bip340 sig=b60196dacba6d5e6706ae5a23048b4808d2749f74a6940cea278a0fbe86249a123aa096c848b6259c1d28e8a497142419ece57784a05cfe5ce70822106efc90e

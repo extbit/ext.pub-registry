@@ -1,0 +1,66 @@
+@protoui:v1
+
+# File private/pub/apps/bizx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:bizx
+# ==============================================================================
+# @input template_sha256=a2bfe33ae537c0c449887ae6dcfdbc1c527240356d94b00fa2693417ff4ac1e4
+# @input triple=darwin-arm64 raw_sha256=5d2a38e7911cd4024e7faaeade82d1b33526440081188511e969ad75f560dd9c
+# @input triple=darwin-arm64 role=ext raw_sha256=1cc8317bf3203e3afdf9b64024fb8acff39406e2185893ea3eb27fc76fc2dcbf
+# @input triple=darwin-x86_64 raw_sha256=efca3c625dec191c5c1b4efa9fe42b4b24f9976e07079543687922209079c0c1
+# @input triple=darwin-x86_64 role=ext raw_sha256=e6e52eb558bae6da0d0fcf731be574375d5efaafed3171da34feab9ca9768b62
+# @input triple=linux-arm64 raw_sha256=3076c5f6d1aba06be6a424bdcc2dd057795e3f75dea745429fcf782ebb235348
+# @input triple=linux-arm64 role=ext raw_sha256=eb4d69f3b4c79d9a65aafc866a9f950ffbd202e8a0a54a2ff49026a3a775c806
+# @input triple=linux-x86_64 raw_sha256=447177903af3104d023e423f10e656c6c9b92d7306f2cb799b2144bd2c9dfe05
+# @input triple=linux-x86_64 role=ext raw_sha256=92cea5109cd1e4c322325c8197b11308cb139e2af08a327eb77ca03c5105b8d3
+@package id=extbit:bizx version=0.1.22 kind=native tier=certified :b2b Commercial Hub [.bold Credits, Audits, App Certification, WebFact & Stripe]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Prepaid ExtBit Credits (zero-host Stripe checkout & VaultX Ed25519 grants), smart contract audits, PUI app certification, WebFact attestations, and developer payouts [.dim.italic Credits, B2B & Commerce]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime targets=native-daemon default=native-daemon fallback=none mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:bizx protocol=pui-ipc:v1
+    @route view=bizx target=main shortcut=Cmd+8 BizX Hub [.dim Credits & commercial services] -> extbit:nav.route(target="main" view="bizx")
+    @cmd name=credits Buy ExtBit Credits [.dim Open zero-host Stripe checkout & credit grants] -> extbit:modal.open(view="modal.buy_credits")
+    @cmd name=audit Request Security Audit [.dim Open enterprise audit request dialog] -> extbit:modal.open(view="audit")
+    @cmd name=reset Reset BizX Hub [.dim Restore BizX workspace state] -> bizx:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Assurance Workspace [.dim Audit reports & attestations]
+    @cap net allow=all HTTPS Commerce Endpoints [.dim Stripe & WebFact APIs]
+
+  @billing model=metered Credit Metered [.dim Prepaid one-way credits redeemed in VaultX]
+    @meter unit=credit cost=500 Static Audit Run [.dim One-way consume] -> extbit:modal.open(view="audit")
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=bizx size=1375331 sha256=9bdc15373010bb10e365cd6c918fa134b9418ade6e677fbba964abfd98df31de url=/releases/bizx/0.1.22/bizx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=3df18efddd0704a824259f5c7a4ee31d0b0c30c47a80d7cb47a7443167e62df647d3fc24c3711bc7e818ffdfb1d81c759fb471adfde6a11af55ada89e2bcb900
+      @seal key=rel-2026-bak scheme=bip340 sig=a9e94045a55aca6bb8e4dc9948fa2c7abfff9c0b8f52b108578db1537184aa6a773c56d1579cebadf82f89a4862054fce3f09bfd907a89dbc48a52ba0a572ffa
+    @target triple=darwin-arm64 role=ext entry=bizx_ext.dylib size=18021 sha256=21b40ef34edfc82c4e8aee3bb2367f6aa4513ee5eda4d13d9bbd9170833b0ca0 url=/releases/bizx/0.1.22/bizx_ext-darwin-arm64.dylib.gz macOS Apple Silicon [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=5b0cfa5e23fe00475d166ec60ff7683dcac8cf00861a5ba88f0d56f250a4e9ca012c3d722fe5f7d56a6f431a641d0af975207174b45565605c49d42f8140cc0c
+      @seal key=rel-2026-bak scheme=bip340 sig=81ce9b4f5819f4bb960ba18afdaa52a0e047c131b398ad376c18856685f97c072a3af5ee4008fd9d5db69abc27ae0c2951941ad599468f022f4e0f78961d7046
+    @target triple=darwin-x86_64 entry=bizx size=1495799 sha256=eebaeb11b954bab3537dc228f80b99577c321d83354e33bfbfba2fa515371af9 url=/releases/bizx/0.1.22/bizx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=8597ab11e350f1b3fd0028cf4e9a3d3898895a85521160891ee1c57920e5d2f17145043f02e8ebd25687230d7d31a51ffc9eec186514d2728385be5581060a00
+      @seal key=rel-2026-bak scheme=bip340 sig=78b8272e3a9a04575cd563673f45b5bfe8bd87d99a61be9e4d0c9fe4569790b8a2845bef3acb6addb5f56c89b1c8343b9b92218155d9836eeff3b38507de76b1
+    @target triple=darwin-x86_64 role=ext entry=bizx_ext.dylib size=19305 sha256=056cdfc09fc6d848a57aceec7331453a950127a61a6c359995818f9e87259c8b url=/releases/bizx/0.1.22/bizx_ext-darwin-x86_64.dylib.gz macOS Intel [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=fb07bfa05c127be3b01a73d82978bfe2c8c044f889bc106c0056fa2a6f00f4aa43560e6a67e47b4b86ad1b0cc69e81ff360ace238039e374a2fe0a3b13cb050e
+      @seal key=rel-2026-bak scheme=bip340 sig=53796d3cd70c4b72341088ff8579512a39f5e7b49b0bb3fc6410f995825ee7d3b17b86f29d158cc0d6a6446589a8a9d27f1ff2c12b0159255fea32676ff7b3ee
+    @target triple=linux-arm64 entry=bizx size=3305374 sha256=21d252b44f0f286df847e805283c84e1d46791c3059e0ae8c1f2fa987e37d9d7 url=/releases/bizx/0.1.22/bizx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=8da454aa3d22ee1e917e4afafeed8185598cf5322065dc29f26b6c0a0df1e716bda8557d745d4e46eb049fec177bd416ca586bdb17e985bb7af35e62abdd9509
+      @seal key=rel-2026-bak scheme=bip340 sig=6c73dbe3c723330cdb4b83b2453e466bd72a9870070bdee86c53c2bf29650ec5313a5f3c80ac324c61d7e6d100f2fd94ba862803db390dbc20e3c735a566bdd6
+    @target triple=linux-arm64 role=ext entry=bizx_ext.so size=19958 sha256=00b5d0168de5d7545d5d2c09aa7c5f6475ffa7d8c250d809e7d475318c8910d7 url=/releases/bizx/0.1.22/bizx_ext-linux-arm64.so.gz Linux ARM64 [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=56bf70ba00f3cafaab3616e6a66b12d5dbfeed556039b14d2489012b2175c616eb7d157996616607f1065c6fecbe2d4abb71779b338fd1b0fef20869413f7a04
+      @seal key=rel-2026-bak scheme=bip340 sig=9ad79a2d714ce11f261b9451c536b0aa0d46c9755adcf663a525624df00235d7e682456e4a3ed187c7a0db56f66584860b1b4b49e4594ea42a2a55687ddac7a6
+    @target triple=linux-x86_64 entry=bizx size=3361899 sha256=d441ee9a8c36f74b5da459e656452ff73973bb78c81e8a02369fa6f9695d515e url=/releases/bizx/0.1.22/bizx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=baede37e1b9170794fa0dcf405ddc06bea40f642265babeaf4efeef60f332a8f9ff0b1b3d076821a1b60082d501e98bea9154430cb1ce965e51fc5cff29e290b
+      @seal key=rel-2026-bak scheme=bip340 sig=2726909a8c85182a29fdedbf243eb20597993b315a1ecec906ca4f9b82be409d640798b5253c67eb9f1b33b371ac42af79ec6005a71d60f31c8217ff42a3b9b6
+    @target triple=linux-x86_64 role=ext entry=bizx_ext.so size=20693 sha256=f2e76d1306e57fbc101f855c577211eb039b73297d05199c43df50b28558b992 url=/releases/bizx/0.1.22/bizx_ext-linux-x86_64.so.gz Linux x86_64 [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=66991c60b0469d3afa42c650cf5ab9552fc732ae97c1b46bb0f0bfa46cce971f8c0823fc4abacbaf4c79df64d79dde0b5f91db51a82a67c190acc1578c1fa407
+      @seal key=rel-2026-bak scheme=bip340 sig=2a9b55fcb2f48fe81ebd30a5deda42128e0bcfdca710b5303d56f6801bc8a2a25b3d3dc42327a00da1bdc8600443bfd647dc292f20bc4e3e0120a13443ec4116
+@seals role=release digest=sha256 payload=211bd9cc8c6708e91546f616525a8908af072ebecfc028af06c90229111e9df4
+  @seal key=rel-2026-main scheme=ed25519 sig=02270980a6d553039f124106beeba14d5f29c70b28431002f9e97970cd354c72e0e8f2875097a77c3e0ebced8a5bbe6fe5bd7c4c66a6cdc8c4f6f6e9c96b6e0d
+  @seal key=rel-2026-bak scheme=bip340 sig=9cca8b1ef9877612482eec928046d1485fafacbf83c2c8b612a212071d82fd14c7570caa3cc5cb9eea3085f1981cb5eb65dff948c802bea934dc1db207e731d4
