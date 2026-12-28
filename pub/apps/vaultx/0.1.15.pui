@@ -1,0 +1,65 @@
+@protoui:v1
+
+# File pub/apps/vaultx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:vaultx
+# ==============================================================================
+# @input template_sha256=b3a3decb6ca6a26c05cee10dc9b14d4e9bb57176cb7b3ad8e68760841672f9f2
+# @input triple=darwin-arm64 raw_sha256=f7f835abc6a5e774b65ac87dd1f0bd4cecd48462c83db2e6cfd8c2e222bc04a3
+# @input triple=darwin-arm64 role=ext raw_sha256=17997b37e36360406e79bb448176d3843667158ab7f30d28deeba20228010de0
+# @input triple=darwin-x86_64 raw_sha256=4af9a2e1a9d4468666f1ae15ad15a4273613399cb08525cf0b03f3ee5fc72ad4
+# @input triple=darwin-x86_64 role=ext raw_sha256=325a82d34faa599d87b495b26e6924ac6e3645c2dd256993bf9917f94c225b89
+# @input triple=linux-arm64 raw_sha256=b5283451adc552b19ce0c8982833ec9a5f892867bed7e9c4b3f657502beffd71
+# @input triple=linux-arm64 role=ext raw_sha256=28fc502778768b6239d2db3f94bda99dcf9678631d7c412d7f3b8192d1e2319f
+# @input triple=linux-x86_64 raw_sha256=036400cda7e58d8e45b7faf23fe1ae05b86e20221ec0c199095a7b33643d421b
+# @input triple=linux-x86_64 role=ext raw_sha256=a655f3cdafbae0078cc22be1c65f7dd759a33c82716a574ca285a6f196e22210
+@package id=extbit:vaultx version=0.1.15 kind=native tier=certified :vaultx Key Enclave [.bold Confidential BIP-39, secp256k1 & Taproot custody]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Air-gapped key custody enclave supporting EVM ECDSA, Bitcoin PSBT/BIP-340 Schnorr, and confidential PM-channel approval prompts [.dim.italic Enclave Signer]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime mode=daemon isolation=enclave autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:vaultx protocol=pui-ipc:v1
+    @route view=vaultx target=main shortcut=Cmd+5 VaultX Enclave [.dim Key custody & signing] -> extbit:nav.route(target="main" view="vaultx")
+    @cmd name=toggle_lock Lock / Unlock Enclave [.dim Toggle active signing session] -> vaultx:toggle_lock
+    @cmd name=lock Lock Enclave Immediately [.dim Seal active key session] -> vaultx:lock
+
+  @capabilities
+    @cap fs path=:host.dir.vault mode=rw Encrypted Key Vault [.bold 0700 owner-only directory]
+    @cap hardware enclave=secure-enclave scheme=secp256k1,bip340,ed25519 Hardware Key Custody [.dim Optional Secure Enclave / TPM]
+    @cap net allow=none Network Disabled [.bold.warn Strictly air-gapped enclave]
+
+  @billing model=free Zero Credits [.dim Self-custody enclave]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=vaultx size=414562 sha256=9085047f00ef7d16e7768918894dec55f67f2c8a63b0d478369253e5e4464a90 url=/releases/vaultx/0.1.15/vaultx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=e97ef8394f61d55c7b3c9a0b80a02c94d74e314b8d91cdfba20794e2bc6c2963a02320dc4552fa115872ec346fc73b204f09b42ab6693964948fe2391e41ae01
+      @seal key=rel-2026-bak scheme=bip340 sig=573ee73d5855741867e2f4f1c4102815c721b8963945e9d64fa6c67b726e5a06ef5703dccc03fdb917103cf3a8782e68f0206f241d785695b2d6f70122545336
+    @target triple=darwin-arm64 role=ext entry=vaultx_ext.dylib size=19767 sha256=aa27eaea0355ba34cf9918c436180aee33f14824ac49ff14a290db3dea8ed7ce url=/releases/vaultx/0.1.15/vaultx_ext-darwin-arm64.dylib.gz macOS Apple Silicon [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=ca6b8375a8ff0aac4eabeeaead4e9cb28a63220ad92de4fffe14d1e1e95f7dd2a36a32add44258f988917f55755cf3c6158ffd6a43ec9b0b4c6dfd2fce6c5d0d
+      @seal key=rel-2026-bak scheme=bip340 sig=147267e8fbfe15a4db597727488509ac5d97be8565191f71142af93949d79c20f9b37e3bf164c2afd2f4461c736062db7db4d7970490905e4fc685890ae0d693
+    @target triple=darwin-x86_64 entry=vaultx size=455093 sha256=1e65f29402d8d055cb77cf1c54587609c05a095394f4175c8b604401f088481b url=/releases/vaultx/0.1.15/vaultx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=576d55133a67d8b97f6f943c44e1314459e0f64583171108180a4f694b10cd9fa194cf27eec384a8c39dc107dc4a86131139e0f3250a7f9a30d9bdb988ea5e04
+      @seal key=rel-2026-bak scheme=bip340 sig=53d4fa829dc5a7614a042970080f8119915a3305b27e577a2ec86ab71ca8199c674fda5428959d6592b951b1585dd7f3e49c49df9c8a7d5ab53e51cb7668ea33
+    @target triple=darwin-x86_64 role=ext entry=vaultx_ext.dylib size=20012 sha256=2aeeca84a1c91183da84fcc420743d303f2a0a8ed3a8e0b30994a2a8921faf81 url=/releases/vaultx/0.1.15/vaultx_ext-darwin-x86_64.dylib.gz macOS Intel [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=c185e8812804caea50ee9899da84f08d341a43da502204f8ee8507d0c7a13b78395834be011a2f52cbdda49aa670a08ff32d368865d48af8c17d6f88eb400508
+      @seal key=rel-2026-bak scheme=bip340 sig=0e897a4c481eceeb6aa1edcb8076e6826ba58333598570e550cffc12e41231c14f3e0f0dee2c8db861e5d3227383ff71c678536658bd4e318cca784e0e8abc24
+    @target triple=linux-arm64 entry=vaultx size=2138663 sha256=60d8d8797af2d03e6df3e9c155842955c27dcf6f8964de92f2b8cb55e3a68068 url=/releases/vaultx/0.1.15/vaultx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=44927f186fc356e585f18776df1191bc88ef2ff6a2861d73b3718487a6eb97fd00a7fc70b37daeb93c77855ce663a37a0a6db37eb043f59c849fc9fad730fe0a
+      @seal key=rel-2026-bak scheme=bip340 sig=4387f99e27c421a8970b10bc55714d4cfd1196552eccafa26eb2ae908ccde058fe6629967f91aab2496d3bf7dfd87427ceded130051b82ac8edce525a62f75fb
+    @target triple=linux-arm64 role=ext entry=vaultx_ext.so size=19019 sha256=da32bc8c75a38cb125473ba596832deb1a3d96975528357d45867771f33cc214 url=/releases/vaultx/0.1.15/vaultx_ext-linux-arm64.so.gz Linux ARM64 [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=313ebb449af7bada330ac65c5f9c06a82cfb1de45e9c95074e4f753ca5fba6e3b7a5d5fcfa88d810b985843cd8ad0373da4fb63f6722eb2e10db124f5e1d600d
+      @seal key=rel-2026-bak scheme=bip340 sig=d365c35ef832b73cb9916852d12944467b6084699f1a94c0aa8426c572688af9be50048c0368947bc373c391937a720e7ee39b11c37f2de3615af6ec74474937
+    @target triple=linux-x86_64 entry=vaultx size=2171794 sha256=06284106ba930ec477da334c750970eca0a4d7c6d915ca373ebc443db247b921 url=/releases/vaultx/0.1.15/vaultx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=bd2b47139957fb02e4d0ad44296b44ae3959dff2bac8d5b162a8f0b2c17f00936ca304f9f0ca7ddf6deeb065f263987dc24de8cbfd43f9edafb81ecd04b12c03
+      @seal key=rel-2026-bak scheme=bip340 sig=0f4de1e242034c3cebb790e90adaf39329fb1723583156a75396feefbe200fbd753d64420cec73dcde40ac977c3a45e35032fb3bb4fdebd0403ab57d59b43af2
+    @target triple=linux-x86_64 role=ext entry=vaultx_ext.so size=19175 sha256=8a6bef2669218ae80346d76d394b1357681128420534533b22cb9751cb2cc073 url=/releases/vaultx/0.1.15/vaultx_ext-linux-x86_64.so.gz Linux x86_64 [.mono.dim UI Extension]
+      @seal key=rel-2026-main scheme=ed25519 sig=5dc9251c35d46429713e51c35b7108487b6acf81a3bc93666ecca2c46c9554d3eb629d3dcb2e620767c2b8f6713f47dd2e5796b0d68fdd4b73bcf79a4b5fb704
+      @seal key=rel-2026-bak scheme=bip340 sig=bd659430e09a7f88692cec0b155e4d978dff0ea53a48ea6af11735c35b9508d03bcbfee6824409e550ae196a340f6d20142bd2c15106e3fbf1dbce728da8e2e1
+@seals role=release digest=sha256 payload=454b0498caf3bfecdbceee9d0619c1d2b8356b24fd9a718dbbe1b0f730980bc1
+  @seal key=rel-2026-main scheme=ed25519 sig=572f842c967b4af08e38f653b5d2c015a3b7df6d026de26073dbc42d628165975f94fb8d4588721348b1a212b96341944018cf6cfac56f198a3e7e21197de20d
+  @seal key=rel-2026-bak scheme=bip340 sig=5737ef3d2ce32d0ea06314eaaec1854ec36cda2a51220051a591bf93212fbc7df362f5abbaa5d91c3af1034b73d7d8234463c67c28005f288d6fdd17e29691a5

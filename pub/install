@@ -2,14 +2,14 @@
 # ExtBit Console Bootstrap Installer (https://ext.pub/install)
 # Usage:
 #   curl -fsSL https://ext.pub/install | sh
-#   curl -fsSL https://ext.pub/install | sh -s -- --tag pre-alpha --channel alpha
+#   curl -fsSL https://ext.pub/install | sh -s -- --tag alpha --channel alpha
 #   curl -fsSL https://ext.pub/install | sh -s -- --headless --systemd --enable-service
 set -eu
 
 main() {
   PUB_URL="${EXTBIT_PUB_URL:-https://ext.pub}"
   FALLBACK_URL="${EXTBIT_FALLBACK_URL:-https://cdn.pub.extbit.com}"
-  REL_TAG="${EXTBIT_RELEASE:-pre-alpha}"
+  REL_TAG="${EXTBIT_RELEASE:-alpha}"
   CHANNEL="${EXTBIT_CHANNEL:-}"
   REQ_ARCH=""
   BIN_DIR="${EXTBIT_BIN_DIR:-}"
@@ -287,7 +287,7 @@ Usage:
   curl -fsSL https://ext.pub/install | sh -s -- [options]
 
 Options:
-  --tag, --version <tag>   Release tag or version (default: pre-alpha)
+  --tag, --version <tag>   Release tag or version (default: alpha)
   --channel <ch>           Pin initial channel: alpha | beta | stable
   --arch <arch>            Override CPU arch: arm64 | x86_64 | universal
   --url <base_url>         Override mirror URL (default: https://ext.pub)

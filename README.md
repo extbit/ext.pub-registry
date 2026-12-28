@@ -17,7 +17,7 @@ shasum -a 256 -c install.sha256
 sh ./install
 ```
 
-One-line bootstrap (pre-alpha):
+One-line bootstrap (alpha):
 
 ```sh
 curl -fsSL https://ext.pub/install | sh
