@@ -1,0 +1,52 @@
+@protoui:v1
+
+# File private/pub/apps/utxox.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:utxox
+# ==============================================================================
+# @input template_sha256=ca46b2936722e924c7b55ef8c2e58268da0c01a198805780bf656a6a7a391a31
+# @input triple=darwin-arm64 raw_sha256=539ae89285b11cff889a7e00b3962e5068cc153e2a391a4026020f96b6dbac9f
+# @input triple=darwin-x86_64 raw_sha256=104ac01021b4ce17f68f0a473060609a8621ba5f02005d2b230309cc928c317f
+# @input triple=linux-arm64 raw_sha256=f19d41b3b4b01ab134c1650d3df77617849984e1be2b5bd2e13ca0359676889b
+# @input triple=linux-x86_64 raw_sha256=d8cb765b4b9e1ce844218fecd66094ac2740a8a78f38260b04e164a6dbb0398f
+@package id=extbit:utxox version=0.1.13 kind=native tier=certified :utxox UTXO Inspector [.bold Bitcoin OutPoint DAG & Taproot debugger]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Isolated Bitcoin UTXO OutPoint pool, coin-selection PSBT builder, and SegWit/Taproot witness script tracer [.dim.italic BIP-340 / BIP-341]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime targets=native-daemon default=native-daemon fallback=none mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:utxox protocol=pui-ipc:v1
+    @route view=utxox target=main shortcut=Cmd+6 UTXOx Engine [.dim Navigation entry] -> extbit:nav.route(target="main" view="utxox")
+    @cmd name=unlock Unlock UTXO Inspector (450 Credits) [.dim Permanent enclave-bound license] -> utxox:unlock
+    @cmd name=restore_license Restore UTXOX License [.dim Recover existing 450-credit unlock] -> utxox:restore_license
+    @cmd name=mine Mine Next UTXO Block [.dim Advance local chain tip & flush mempool] -> utxox:mine
+    @cmd name=faucet Seed 1.0 BTC Taproot UTXO [.dim Insert test outpoint into UTXO pool] -> utxox:faucet
+    @cmd name=reset Reset UTXO Chain & Pool [.dim Restore block height 860,000] -> utxox:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Trace Workspace [.dim Local DAG & script cache]
+    @cap net allow=none Network Disabled [.bold.warn Air-gapped script engine]
+
+  @billing model=unlock cost=450 sku=bizx.unlock.utxox Permanent Unlock (450 Credits) [.dim One-time VaultX credit unlock]
+    @meter unit=credit cost=450 sku=bizx.unlock.utxox Unlock UTXO Inspector [.dim Permanent license] -> utxox:unlock
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=utxox size=228567 sha256=133ad43658a102936634421374e43f4d0393cfbec923d7c0df5798d18295ca1a url=/releases/utxox/0.1.13/utxox-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=023be120e6fd6004b963c16dc61acf9347bc45dd1f5706478fcf26fbdcac5f08db5be0ed5083cceb196c8456183d9986aa04dcac9e79d55525a3e626ccb3bf0d
+      @seal key=rel-2026-bak scheme=bip340 sig=03d9b6e81878ea0c785b74778c840c823f2d387ebcb4b8487302dd602524d5d00321e808f65d61a3dac3df96bdef8dc39a9fb580a2a2374df54ab9c6f95e0bd8
+    @target triple=darwin-x86_64 entry=utxox size=246508 sha256=0a76dec4c38a295cb2d37e016c27086607d65fbabf5440f3b183ed2ef3b99e5c url=/releases/utxox/0.1.13/utxox-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=fe44ea3996d6ce7b25d14cfb166ebd2dec7b46fdf1d5d2888b6c79bb282b7051eabcebe869ccd25e61ba1cce205448aae366a7476c8c866ad4d3255b2fd8b904
+      @seal key=rel-2026-bak scheme=bip340 sig=53bceef46240a53ea5c09af4b5b1cab393848063778b0aaa27f8384be4ec6db50f301fdb9e3c2bc8c454688bd1d582916c847add3f86e92607e8e095bc713e82
+    @target triple=linux-arm64 entry=utxox size=993424 sha256=4484fb0616fdf3f3b7167556be25fa0822942be02767b9360b578a4133e3a0f9 url=/releases/utxox/0.1.13/utxox-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=a4cba3a351c8ac5c388e6c4a2dd931c92344b8724741714125d53f8628f74a9c7418b3668d87858830c7fbd5b64990bcd7c467bf7b5b5765c3d022383087fe01
+      @seal key=rel-2026-bak scheme=bip340 sig=cc442f8a8f918d6781423469bb9bdba1732f0f3aa24fb327481ab6820b83e0488c9104c7ee1b17f9b5d64370f2790b50366bb8d0714adaf837a9bdcbbfe6aad8
+    @target triple=linux-x86_64 entry=utxox size=989647 sha256=5e885623398d7d450b54bba54b1c714d7f91fd841fef15f8c803fbb7f0cf28a7 url=/releases/utxox/0.1.13/utxox-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=989347b6501c531d7af972e14b4eb3058f20e242dd2feb52478f6cc05cc5c0552b4d399b3aa264b6c15f3bcb7a135bc958804725aceb92609d921ee2ae080709
+      @seal key=rel-2026-bak scheme=bip340 sig=feb81b669cb2ae9df237512265213c5ac38f04a86c2d9902c635d2432cab6ab1d8689c77e7d0ae7c86c3a50a46feace61a3732991e8cbcec26b2201351bbd6ba
+@seals role=release digest=sha256 payload=0a0a208f4d8f209c60f7b5d4787baf4b793c1fccc3f60ace4f99af0c6208011c
+  @seal key=rel-2026-main scheme=ed25519 sig=c732bfd96ea30ba93fed653a1b6bb435cc980de2a7202dcb9ec8bc2ab9c989dae66da1f0d7a0f59e0a6c498a8f4e0cb14815c8158a7e70261fee6b98fee2cb0d
+  @seal key=rel-2026-bak scheme=bip340 sig=55437eb1de95312ae8d70dda4afdff361e926842991439028d60317488dbec83a0e4b26171a09ccf0ea7142c35ba57ffc55bac6e1df41b64c5d94ee52adb5c1d

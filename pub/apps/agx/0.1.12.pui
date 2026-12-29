@@ -1,0 +1,47 @@
+@protoui:v1
+
+# File pub/apps/agx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:agx
+# ==============================================================================
+# @input template_sha256=701df5d588368e66acb3def98b7d5a1177344aca0f397db6f95ee4ba3adab2fa
+# @input triple=darwin-arm64 raw_sha256=5bb40ce5491db5a6ae1d4693f1851f763bb14166fce16b734e69e076c2231af3
+# @input triple=darwin-x86_64 raw_sha256=31b0e2450154f77a48ff3950406b08fd9e9528525c753e381915a8ff59104e6f
+# @input triple=linux-arm64 raw_sha256=fa3b04027b6bd01664eb6709d05ba92dcf68748f421b499e904f9a38b25a64d1
+# @input triple=linux-x86_64 raw_sha256=7c86fa87d8dc23a52881fb6bccea78170aa0c036e86e6ec214d4ea5047f49ab8
+@package id=extbit:agx version=0.1.12 kind=native tier=core :zap AGX Bit Aggregator [.bold Cross-chain telemetry & stream router]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Cross-chain state stream aggregator, BLS quorum verifier, and live telemetry router [.dim.italic Core Aggregator]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+    @dep id=extbit:logx min=0.1.0 Universal Logs
+    @dep id=extbit:settings min=0.1.0 Settings
+
+  @runtime targets=native-daemon default=native-daemon fallback=none mode=daemon isolation=sandbox autostart=false bin=:host.dir.bin
+    @ipc namespace=extbit:agx protocol=pui-ipc:v1
+    @route view=agx target=main AGX Bit Aggregator [.dim Stream router] -> extbit:nav.route(target="main" view="agx")
+    @cmd name=reset Reset AGX State [.dim Reset aggregator runtime state] -> agx:reset
+
+  @capabilities
+    @cap fs path=:host.dir.root mode=rw Telemetry Cache [.dim Local stream state]
+    @cap net allow=none Network Disabled [.bold.warn IPC-only aggregator]
+
+  @billing model=free Zero Credits [.dim Core telemetry]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=agx size=103372 sha256=4544af4bcf025438de95cb09dbfa7445f85c869cb298cf38a34027afd53ce18e url=/releases/agx/0.1.12/agx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=c6b0ae8d57f4b7d904a96557e0b9befec01214ebd666537698e01ac4dbbf33daec8053a22e21a6430fa8331b8e16bb8965deed193ff1bd25b5f46782e95bcf0a
+      @seal key=rel-2026-bak scheme=bip340 sig=f2008e3606ffa27631ae995d6fd428bdbff730122a434680609c46f4e5932d5a3d59943d1e9acb6f60dbf422c3e025ca79536605f00117efdd2da7c0c9fbd768
+    @target triple=darwin-x86_64 entry=agx size=112810 sha256=f4e2757c4e3a835a91e55d69d5c80944c9bdba144e83828b537c934ade748136 url=/releases/agx/0.1.12/agx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=14661f5f1171b293c7f7942067c2fdb978950b426588261676b3af83354446ca95c589edc4936bfc58916c797aad882417e574cbaf0ab9da71af917ac935a302
+      @seal key=rel-2026-bak scheme=bip340 sig=2457d75488a7e16f29cfc80c59011140749558eba21e2148c63cb6767b699c5a7bf0ddafaf639b085bece5fef1668f5c63e1015002a09d2d89a49eb60e7664f1
+    @target triple=linux-arm64 entry=agx size=814865 sha256=877882de8dabee0aacfee3e92b42d88cab192d8efde90d3b807775771224e8f5 url=/releases/agx/0.1.12/agx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=e5a8cce7b6c76d5bd35ebc1140a6448a14f401cbc8850b1d25a9c764c9c1129230be0e0e1a09855da373ffbc44c7109ba5ae5581c363f6df1f4df4f103994600
+      @seal key=rel-2026-bak scheme=bip340 sig=69cc6fd21987826d22f93ee01177ba02f2468b2ce24d3dc76c571c63c6a2ca65a2e4b45bd193a794871b4d5bba1fbcd69c9c348a24949a9e0951bebfbbda7fae
+    @target triple=linux-x86_64 entry=agx size=802229 sha256=1e94069ab3e160b29a6808d7602608e0cea3e33183282fe73d12e07cd193729f url=/releases/agx/0.1.12/agx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=6542c0c6b065df741e56e681dcd43542b45aa4954d75535107fc1abf1a9720cafa65d43720d6b8bfe10412ba18f014eecd8954d8e5c6043a1fdec918bfaee204
+      @seal key=rel-2026-bak scheme=bip340 sig=44d233ff0ebeeed6219fa9bb73c8e36259ecf5037f172f5dfcd7ebf96e33970afb93aead8348c4ebbe0fb4da70ffef99d87173cb017ceda60d54b7776666abfe
+@seals role=release digest=sha256 payload=5ba9d844dfa4eebdbcd1aa62684e25830c0f2e12166482232241abfc12f0f2c1
+  @seal key=rel-2026-main scheme=ed25519 sig=90ac8c09b6c83dbf78adc10ced2cb06808c1f214078e4689785e0472611390a9c0e1f3cb55edd026b654a241dc6ba19c03ad083529edba48c1b208d7d191e904
+  @seal key=rel-2026-bak scheme=bip340 sig=80b54af91e6464f0b0191d116452aa3f546c67d1401dbdd1960d02b2a6eb8f7e7e22101e61befd6b8cd496e87199147fb1d877c1192ea12713fbada9dbd941c2
