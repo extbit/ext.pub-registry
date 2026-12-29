@@ -1,0 +1,34 @@
+@protoui:v1
+
+# File pub/extbit.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit (Core Host Runtime)
+# ==============================================================================
+# @input template_sha256=4309bacc179a3f1c004ecca2f5cf9f7a6fa5a402b4abae6cb370b06b04078101
+# @input git_rev=233207a0052e
+# @input triple=darwin-arm64 raw_sha256=5ef307467e7e444d346e671dc3f34be11464f627c7e771c9beb0f9abc6e9b877
+# @input triple=darwin-x86_64 raw_sha256=37f2728a73f7a2d5f8706084a1ffc1073740bde974f354c8714b1d853c72e110
+# @input triple=linux-arm64 raw_sha256=73f6148386dd5f28630878cab48d6b6ffb50e7cdd77c1ffb75a7e16d2139f825
+# @input triple=linux-x86_64 raw_sha256=26687f6eeca290e9b60e9955aab8dde7c638f28aadca663cf5ef8fd8d364223c
+@package id=extbit version=0.1.48 tier=certified :extbit2 ExtBit Console Host [.bold Native host runtime]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Native Metal/libvterm host runtime, ProtoUI compositor, and tiered-trust package manager
+
+  @billing model=free Zero Credits [.dim Core host runtime]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=ExtBit.pkg size=3838936 sha256=8aaa9098e803a556a7279cd4ec978cfb875cf9b830e66e1ca98a20e17135c758 url=/installers/macos/ExtBit-0.1.48-alpha-darwin-arm64.pkg macOS Apple Silicon [.mono.dim Installer]
+      @seal key=rel-2026-main scheme=ed25519 sig=60c4a17ad06e4b857ba7d5924b6e13d577cc5cbbaef42581d8b147fbc6479c163cef98452d9d7bd2d76ec683ccd17e8f3cf221fbfadeda90848941ae117a0c02
+      @seal key=rel-2026-bak scheme=bip340 sig=dea58d2ed6108c961c31d231a0002237d60e654d26cfe6d6770090be52831d3cf56884dd63a4dff8b40607fb2d47958b98493f5f3895f93bf82d01e2e842c0be
+    @target triple=darwin-x86_64 entry=ExtBit.pkg size=4125870 sha256=aa7f93d57663b54588a75d1b637b6a4b00acce17c404352045278eb86391d130 url=/installers/macos/ExtBit-0.1.48-alpha-darwin-x86_64.pkg macOS Intel [.mono.dim Installer]
+      @seal key=rel-2026-main scheme=ed25519 sig=45111a0c11482786f4b33d4cfeada83c336aeab68b3d043973cc1a103def6f93284edd103959027c17f872403ce4c60186fb492544c9f17e4546655947a10105
+      @seal key=rel-2026-bak scheme=bip340 sig=a5a401b0ba20ee6f3369368738ef120a885c446cc9ada395a98b451d92dcd800b79d99f0f799dd5f425c8f566a43e16f4bb0f5350dabfdbfe4aade36cc215069
+    @target triple=linux-arm64 entry=extbit.tar.gz size=4867399 sha256=61e7f7b4b9b9798a8031a0067829b076510ec6f31688723389c8179ddfb03a4d url=/installers/linux/ExtBit-0.1.48-alpha-linux-arm64.tar.gz Linux ARM64 [.mono.dim Archive]
+      @seal key=rel-2026-main scheme=ed25519 sig=92ad96737ad0703a548229bd3fa999178db8ae9d3ffb1e651c83d7e383ac521d68b4e638d04f25be37c14098447da01474d5609a8d64b36be6bf469806f47509
+      @seal key=rel-2026-bak scheme=bip340 sig=a7c383648e37929908d8bca57d6e036f6b29db28013078b86f4c79fd89923a4c0b61f37c49050cfffc3c9293db76b72fd2f253febc5f79a1ff4b0538d250b181
+    @target triple=linux-x86_64 entry=extbit.tar.gz size=4956002 sha256=33db25d7cd38aee93c1249d8aca4cf608be8463063c070bbc0b7510e2245dd22 url=/installers/linux/ExtBit-0.1.48-alpha-linux-x86_64.tar.gz Linux x86_64 [.mono.dim Archive]
+      @seal key=rel-2026-main scheme=ed25519 sig=0500aa561039064bdf950dec1c04543e0463f81e943067be8d5d761c329513ba88401390bf72524b00ed0084e31534d1be04964dd1145919c6380341fce94f01
+      @seal key=rel-2026-bak scheme=bip340 sig=42be585488ec20bb59a61e9d3904233a6143c7bb7fd6940bf99e5e1974e2b9a3b6ccf6e6bfdad8df7d2497473a70c91d6ca229eb68ae708f0c8ada260384ae3b
+@seals role=release digest=sha256 payload=efd4884bc9d3a699a75db187d522d0dadfc5435180b6c9b8457cb2c0a33c8f49
+  @seal key=rel-2026-main scheme=ed25519 sig=02f5df91e107f7687adbe439b983dbddb432d69ba00cc3d7f494b007eb87ee2bcc132af4991a82f2baf688bc32656546a8efb5a0f68023bb2112259e9394cc01
+  @seal key=rel-2026-bak scheme=bip340 sig=24e21647fe925a0b48806641d02391c3da5bd751cfd86afc002e74d14e0541f900ef02e24c25bd061d3e720186948dc8c8735fc12258b0f69b9e1afebf2ca4e8
