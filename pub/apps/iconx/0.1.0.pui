@@ -1,0 +1,41 @@
+@protoui:v1
+
+# File pub/apps/iconx.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:iconx
+# ==============================================================================
+# @input template_sha256=bf09a69475d7050cc42abccb4a1d6fd927354b2acdd3ab100fd8d0c8c13611c7
+# @input triple=darwin-arm64 raw_sha256=e4536d13f222d60783c38ebf4caf76c02d893604507118d1f0162a115c96e50a
+# @input triple=darwin-x86_64 raw_sha256=004d943e39a7b683411bc411f421973d0ae31c5a8809753b5e0b7e7c8d4dce34
+# @input triple=linux-arm64 raw_sha256=002cae0541849393cf58620a8da078c09e5adc72df7e280d04d4a231c0bcd779
+# @input triple=linux-x86_64 raw_sha256=8ebd3a49a1eb13abe7e9f47eaf16c9b8b023bd3ce4c19e9660dc6a2174315b5a
+@package id=extbit:iconx version=0.1.0 kind=native tier=certified :extbit2 IconX [.bold ProtoUI vector icon compiler, linter & terminal previewer]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Compile declarative ProtoUI vector icons into macOS .icns, SVG, multi-size PNGs, Linux hicolor themes, and ANSI terminal previews [.dim.italic Vector Icon CLI]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+
+  @runtime targets=native-bare default=native-bare fallback=none autostart=false bin=:host.dir.bin
+
+  @capabilities
+    @cap net allow=none Network Disabled [.dim Offline vector icon compiler]
+
+  @billing model=free Zero Credits [.dim ProtoUI SDK CLI]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=iconx size=89814 sha256=08265d496c857f02bae6d93e3d26e3db86a2dd67f84cb7ea4d33b9a8e8eeb7b7 url=/releases/iconx/0.1.0/iconx-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=f4c56756855e338a4a2c9cf0f8aaf1b287564e7602ba4b22adfcbdba76a91608bdee02e9a6626806a78acc6fbe681a770f051134954af460c2e1416030a98109
+      @seal key=rel-2026-bak scheme=bip340 sig=9fde955c73b89cae9dc543fc4a20f351861dfd56477c42a92e9ff4e9ef5c6d72acbcc16eaca943e77b745cb2483ebe1b9bd07cde6dec613517cb0a011015ec23
+    @target triple=darwin-x86_64 entry=iconx size=97244 sha256=01294d586cf54237007a899c3b33f7729cb3bcea85f527cca29fc62f63a8e7d7 url=/releases/iconx/0.1.0/iconx-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=f4abf60d6b68534595f2f050875c0c327f37fb42b37e5be307ac653c4ebbd61138a0bf4d6bbec523c3cd0a5cd38b070a9b59b6027fd881fbdff5767884c3680f
+      @seal key=rel-2026-bak scheme=bip340 sig=7270304700d3fffd9834068b1ab142dfab0d3eab1417550173c1604cf2cb30257cdae7b409a3f836e09dcd336c411cd2a78f6409a24080ab2115dee85468979b
+    @target triple=linux-arm64 entry=iconx size=848259 sha256=b26742e4d42a6c1360f26710a7afa791b48d958d04d7e90821e7647d294ea607 url=/releases/iconx/0.1.0/iconx-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=251846aee24c7d9c1817d5ec06028b5080fb4b4ce96e12f2d4ac64f1ecc9b1c5d8e6d84d98eba820a26fe019bc0ade6c7f2e9bb8d6496be51c56b3f79672d70e
+      @seal key=rel-2026-bak scheme=bip340 sig=7cbdc9fdd8f0afd72c8ae60bdfff7e642eb619b5cae9b5a0dee57822995ed1d9eadd19960d654637e6ff47b179f94924a2db4581bd9a9f001aedddaa03ce8842
+    @target triple=linux-x86_64 entry=iconx size=840248 sha256=32e47488ba71ac42b6fb709f609f5b2628438219d53e64977885feaaefd14009 url=/releases/iconx/0.1.0/iconx-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=4cb3ef1fae64dd4577ce09e789b80231d1abb551c6b836046eb3b6fd07ad7aa3beba63320e90037cc0e09a09fdc01be9674cb35be8e5ddfc462abc4de16fa60e
+      @seal key=rel-2026-bak scheme=bip340 sig=cc423ef20a38e5f7587ef9759bef0c6276e41de2ac67e5779a79c61c41a6bdd051e351b13753c10479dca16de234464efa959e45777a0b7c94d07340dc328a3f
+@seals role=release digest=sha256 payload=8244caf785f727395cf4d99e293ea48468df0ba6d8c39afff2718519825374be
+  @seal key=rel-2026-main scheme=ed25519 sig=a5256fedcc70a37cc42211a986842c43e12e897371f25cd099d9d046f0a64ec2740fb9e83513d86a36b6ada5828514b53e90248b7c7c688f92e976acfed1ff09
+  @seal key=rel-2026-bak scheme=bip340 sig=d3d2ff0f2e17ecac1c36aeff7ab665c80600f56ab4bd4352fce57dd3daebd081b0dc36dac8ef426add0de7fe34c91f3a17f2c3185cc9dbb471c292fe182f40cf

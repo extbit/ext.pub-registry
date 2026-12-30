@@ -1,0 +1,26 @@
+@protoui:v1
+
+# File pub/shells/topbar/index.pui
+# ==============================================================================
+# SHELL MANIFEST: extbit:shell.topbar
+# ==============================================================================
+# @input template_sha256=f3b51ba38a356447d82f4ccf3ff27689273b3c1b446c46c0d3438fd8383c3efd
+# @input triple=any-pui raw_sha256=3e260828c5535b9590ca6e15125c6ece31812c81d2ebaa072cc1a0daf5116b9f
+@package id=extbit:shell.topbar version=0.1.2 kind=shell tier=core :shells Topbar Console Shell [.bold Compact horizontal workspace rail]
+  @author url=https://extbit.com ExtBit LLC [Apache-2.0]
+  @summary Single-bar top workspace switcher with zero left rail and full-width main viewport
+
+  @requires
+    @host min=0.1.0 max=0.9.x current=:host.version ExtBit Host
+
+  @runtime mode=shell isolation=none autostart=false hotreload=true entry=shell.pui
+
+  @billing model=free Zero Credits [.dim Official console shell]
+
+  @artifacts active=any-pui
+    @target triple=any-pui entry=shell.pui size=2599 sha256=3e260828c5535b9590ca6e15125c6ece31812c81d2ebaa072cc1a0daf5116b9f url=/releases/shell.topbar/0.1.2/shell.pui Cross-Platform ProtoUI Bundle [.mono.dim Declarative PUI]
+      @seal key=rel-2026-main scheme=ed25519 sig=8687e07c7f67b8e6760f9d6ac9c89b7f4006aec00d11a42535f39f1634dbf76f45f76188124d4e26a6bc3bbd27b2d7aa3b8c1f27842adfbbbfb75452fddfe509
+      @seal key=rel-2026-bak scheme=bip340 sig=f54ffe7cdb55ab62cd2447b6227228d5b5e066c68855f81a0ca4c66752e51fa80d2cfbadd2b60bd694a3d77a14b9df11395399e69cfda36595b63e4e1065e7b6
+@seals role=release digest=sha256 payload=17684c330efbcd14daca1bb2435232839a945bf02757ee575a4f10d4b4016a73
+  @seal key=rel-2026-main scheme=ed25519 sig=ad783b33d1187f8d9e3b7ea5bee356e8f0a53eaccf6f601825ef77dc7b0a2a4b8dcbfe5dd86dad19d367b7260bf170438c1a5fdec1d840d5fe5c3c336dd58909
+  @seal key=rel-2026-bak scheme=bip340 sig=8eb0d46db8d190fc4f41d53447300277ba1be1f141f310e0e335c8125a6d5bc35c92514f35f209fd046b2129d88209b25cfcf701adabab20110bc50cb6c69b01
