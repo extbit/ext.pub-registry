@@ -4,7 +4,7 @@
 # ==============================================================================
 # EXT.PUB REGISTRY INDEX — ALPHA CHANNEL (5-day freshness window)
 # ==============================================================================
-@registry id=ext.pub channel=alpha seq=49 trust_seq=1 updated=2026-12-30T21:55:58Z expires=2027-01-04T21:55:58Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
+@registry id=ext.pub channel=alpha seq=50 trust_seq=1 updated=2026-12-31T05:25:51Z expires=2027-01-05T05:25:51Z ExtBit Registry [.dim.italic Alpha bleeding-edge index]
   @mirror priority=1 url=https://ext.pub Primary Mirror [.bold CDN]
   @mirror priority=2 url=https://cdn.pub.extbit.com Fallback Mirror [.dim Failover]
 
@@ -17,8 +17,8 @@
   # -- Package Catalog (Pinned by Manifest SHA-256) --
   @catalog
     # Core Host Runtime
-    @pkg id=extbit kind=native tier=certified version=0.1.49 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
-      @manifest url=/extbit/0.1.49.pui sha256=23b29a63651bda4281fdce7e20b46bdc904acd11aa88d52aed917523de8cfe85
+    @pkg id=extbit kind=native tier=certified version=0.1.50 :extbit2 :pkg.extbit.state ExtBit Console Host [.bold Native host runtime] -> extbit:pkg.install(id="extbit")
+      @manifest url=/extbit/0.1.50.pui sha256=3a35e64594bfb5c315fff2915e70e5afaae7dc42846031edaf3fcb39d07b69af
 
     # Core Host Daemons
     @pkg id=extbit:logx kind=native tier=core version=0.1.19 runtime=native-daemon fallback=none :logx :pkg.logx.state Universal Logs [.dim Real-time log stream] -> extbit:pkg.install(id="extbit:logx")
@@ -46,8 +46,8 @@
 
     @pkg id=extbit:smart kind=native tier=certified version=0.1.8 runtime=native-bare,native-daemon :smart :pkg.smart.state Smart Studio [.dim Smart contract, ABI & workflow studio] -> extbit:pkg.install(id="extbit:smart")
       @manifest url=/apps/smart/0.1.8.pui sha256=0794329d3277f47b5d420b7d86e14a2e4b95f19410a4b662d48c96466b70d75b
-    @pkg id=extbit:emacs kind=native tier=certified version=0.1.0 runtime=native-bare fallback=none :terminal :pkg.emacs.state GNU Emacs [.dim Terminal editor, Doom & Spacemacs IDE] -> extbit:pkg.install(id="extbit:emacs")
-      @manifest url=/apps/emacs/0.1.0.pui sha256=53b47674f4f68946a263c6c1757be12d41cc7b55ef5512d904d1f3b003bf26bd
+    @pkg id=extbit:emacs kind=native tier=certified version=0.1.1 runtime=native-bare fallback=none :terminal :pkg.emacs.state GNU Emacs [.dim Terminal editor, Doom & Spacemacs IDE] -> extbit:pkg.install(id="extbit:emacs")
+      @manifest url=/apps/emacs/0.1.1.pui sha256=240ef6147a7591e50d46d15363603d1a12570fb77cc27c6091a63242e47ffd89
     @pkg id=extbit:iconx kind=native tier=certified version=0.1.0 runtime=native-bare fallback=none :extbit2 :pkg.iconx.state IconX [.dim ProtoUI vector icon compiler & previewer] -> extbit:pkg.install(id="extbit:iconx")
       @manifest url=/apps/iconx/0.1.0.pui sha256=cbc81b4b7cdf00c9258bf4a20f38ed9d6949cb7f22e9fbbb34df95278b4a0604
 
@@ -68,5 +68,5 @@
       @manifest url=/apps/demo/0.1.13.pui sha256=3a8f5abbe7ab780a5ae8fc5bc23cad9d82646c1a68d2ce6a641b9fb7c543bf65
     @pkg id=extbit:testx kind=native tier=community version=0.1.10 runtime=native-daemon fallback=none :check :pkg.testx.state TestX Harness [.dim IPC & EVMC conformance runner] -> extbit:pkg.install(id="extbit:testx")
       @manifest url=/apps/testx/0.1.10.pui sha256=b75b33d4aedab33e07cabb8dd5cc502764dd4e6cfc11ecd656f1a3eaad9b3c46
-@seals role=index digest=sha256 payload=baf5c7990c85a5f964352535284cfe2700b4794129ed258be541e95c110dd590
-  @seal key=idx-ci-01 scheme=ed25519 sig=881e132e8993bf3a914fee097d0c6c0362bd294fd2dc3a83dcbeca64d75f24d0eb922ad32bc91c0a250b115a2d3135e727446b9ffc75d8d10254b10bcca7d100
+@seals role=index digest=sha256 payload=f8ed1889a42a2fddf9943aec3f4c475bc8ec861e46f084a5272ccc08c9eb3fff
+  @seal key=idx-ci-01 scheme=ed25519 sig=bf248cd7df24a13e162d5eadc67b8321127ba30c0aa7ac28b07d207556439e48680c08d4263e2fd5bf663917c11dbfb54e40860d25bc7e848e5797bfc3ff9f00

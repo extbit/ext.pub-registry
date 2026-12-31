@@ -1,0 +1,38 @@
+@protoui:v1
+
+# File pub/apps/emacs.pui
+# ==============================================================================
+# PACKAGE MANIFEST: extbit:emacs
+# ==============================================================================
+# @input template_sha256=864c1ce070d531345b30cff257df4e60389124fdb928c4bd311d6694a156c074
+# @input triple=darwin-arm64 raw_sha256=782c8be9471fc8be88f4d0cf73f392f549149c87b43ca98ec260e5ecde838fce
+# @input triple=darwin-x86_64 raw_sha256=eadfa227e1d834468bd6e11d1b4fe8345b59eff43b96c25eec32487150c3207b
+# @input triple=linux-arm64 raw_sha256=b41bdd3bb3d97645be7f28888ac14d4cac01691684605a35afd8aecaeaef724a
+# @input triple=linux-x86_64 raw_sha256=e36edaa202a4e1e0c935d6d817175ee6513c6a529a79ccce810bfdffbec1dd2a
+@package id=extbit:emacs version=0.1.1 kind=native tier=certified :terminal GNU Emacs [.bold Self-contained terminal editor & Elisp IDE]
+  @author url=https://extbit.com ExtBit LLC [GPL-3.0-or-later]
+  @summary Source-built GNU Emacs runtime with preloaded ExtBit Console mouse, OSC 52 clipboard, Super shortcuts, and Doom/Spacemacs profiles [.dim.italic Editor & IDE]
+
+  @requires
+    @host min=0.1.24 max=0.9.x current=:host.version ExtBit Host
+
+  @runtime targets=native-bare default=native-bare fallback=none autostart=false bin=:host.dir.bin
+
+  @billing model=free Zero Credits [.dim Open-source GNU editor]
+
+  @artifacts active=:host.triple
+    @target triple=darwin-arm64 entry=emacs size=40422356 sha256=b0382fd44252c96115daf3f93dab663d46eeec01f76c8b2c8c8e390ba52d412a url=/releases/emacs/0.1.1/emacs-darwin-arm64.gz macOS Apple Silicon [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=ced71747e9ca2657e553bd37d61786e5c5e82eefedf9c1b0a96abe65b2ca57b42d761984cbb25b4645517a900dd58f7149f81e96d90ddc486ff3159d64563c08
+      @seal key=rel-2026-bak scheme=bip340 sig=549fc1ba09f4ec27a01f673e13e66a8a0f132b9ef16882be76f0c9b6ff0691a760f61310fee768204228aa6e57e6de53560f81d57c7b43b2925d663c16b8b632
+    @target triple=darwin-x86_64 entry=emacs size=40171714 sha256=87076ebf25ad37084a9069e0986c4ae84f854c88624b748d9b69ca7a6e94420b url=/releases/emacs/0.1.1/emacs-darwin-x86_64.gz macOS Intel [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=0a476e30dd27335a04d0599d230c7d36d7c20d401e74abeceabca84544a61fa05e03ebc0fd5785d931b17e98cd1ecf717dee6a0194213819d0032f988a2b1906
+      @seal key=rel-2026-bak scheme=bip340 sig=a25691b4a3ab9664c0489d949039cf3e96fd0ce720c009cb057a31dcf216a8fbb016ecac448219b09aea905b3282795504855eade71ff72ded47282b608b1f90
+    @target triple=linux-arm64 entry=emacs size=42352372 sha256=c47e56a2e3823e9cacc25c3ff6b0ebd7bcda64f2f2d26e41877550dbd36b9854 url=/releases/emacs/0.1.1/emacs-linux-arm64.gz Linux ARM64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=7bcdcf7aab350aaa0c03c198866831c074a633ed02a1adaf7309ae6de33595512da948005492d3e5f64136f40f6d037ec00654c9a620e99a735ff40aaf5d9c0e
+      @seal key=rel-2026-bak scheme=bip340 sig=c95021524e6063bd288e6af41ddfdada37117403a61db7cb9f8cb4c2455447d860f21212584811afba6e2a2b0722b417811d14b7cac2d0facf5963c685e95b5f
+    @target triple=linux-x86_64 entry=emacs size=42427648 sha256=8086df6144abd99510673ed3b3a94bc6da8fdfb6218753c025887d2eb1da68d3 url=/releases/emacs/0.1.1/emacs-linux-x86_64.gz Linux x86_64 [.mono.dim Native]
+      @seal key=rel-2026-main scheme=ed25519 sig=706bd94d619d5ca69829f133be8851aea7a464028dad138651368e5578035fc0853f08d4aeac3ca29f8c617b8630fd4a02fddd8d680224186a3ff880da326f02
+      @seal key=rel-2026-bak scheme=bip340 sig=032e7c45189cd6bae94ae0de523d28d9b524e594cfba47320d12fbda5562675dcb50ea7dbf427feb0905104bcb18eda18b167788cd6acc34ae379e815191a4c6
+@seals role=release digest=sha256 payload=a9bb75b37f4c6164e4340fd0668c30f9148dfd9283b8e0139616910925faeff3
+  @seal key=rel-2026-main scheme=ed25519 sig=7381113ed786592c8c24f3a67ae113e2d8eeca63d52aa9e046a22e89dcb72a562bb1896c7cdd071e796a30607877de2b691ee23289b410107542776ea49a7800
+  @seal key=rel-2026-bak scheme=bip340 sig=9f95dc79ae93d76384a1997ba854f35d02a5240353de4cd9437cdfeb009f980b5c1deea277826d760e0b16506a5c55ed21bbc2ded936ce365bbc36ba27e3d479
